@@ -39,14 +39,15 @@ export default function TicketList({ tickets, activeId, onSelect }) {
 
   return (
     <aside className={cn("flex min-h-0 w-full shrink-0 flex-col border-r border-line md:w-80", activeId && "hidden md:flex")}>
-      <div className="flex flex-col gap-3 border-b border-line p-4">
-        <div className="flex items-center gap-2">
-          <Select size="sm" value={view} onChange={setView} className="flex-1"
+      {/* mobile: search + status in one row (no sort); desktop: status + sort, search below */}
+      <div className="flex items-center gap-2 border-b border-line px-4 py-3 md:flex-col md:items-stretch md:gap-3 md:p-4">
+        <div className="flex shrink-0 items-center gap-2 max-md:order-2">
+          <Select size="sm" value={view} onChange={setView} className="md:flex-1"
             options={Object.entries(views).map(([value, v]) => ({ value, label: v.label, count: tickets.filter(v.fn).length }))} />
-          <Select size="sm" value={sort} onChange={setSort}
+          <Select size="sm" value={sort} onChange={setSort} className="max-md:hidden"
             options={[{ value: "newest", label: "Newest" }, { value: "oldest", label: "Oldest" }, { value: "priority", label: "Priority" }]} />
         </div>
-        <Input icon={Search} placeholder="Search ticket, user or subject" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input icon={Search} placeholder="Search tickets" value={q} onChange={(e) => setQ(e.target.value)} className="max-md:min-w-0 max-md:flex-1" />
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -90,7 +91,7 @@ export default function TicketList({ tickets, activeId, onSelect }) {
           })
         )}
       </div>
-      <div className="border-t border-line px-4 py-2.5 text-caption text-muted tabular">{list.length} tickets</div>
+      <div className="border-t border-line px-4 py-2.5 text-caption text-muted tabular max-md:hidden">{list.length} tickets</div>
     </aside>
   )
 }

@@ -83,11 +83,11 @@ export default function TicketConversation({ ticket: t, onBack, onToggleDetails 
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+      <header className="flex items-center gap-2 border-b border-line bg-surface px-3 py-3 sm:gap-3 sm:px-4">
         <Button variant="secondary" size="icon" className="size-control-sm shrink-0 md:hidden" onClick={onBack} aria-label="Back"><ChevronLeft className="size-4" /></Button>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="font-mono">#{t.id}</h3>
+            <h3 className="font-mono whitespace-nowrap">#{t.id}</h3>
             <StatusBadge status={t.status} />
           </div>
           <p className="truncate text-caption text-muted">{t.subject}</p>
@@ -95,36 +95,37 @@ export default function TicketConversation({ ticket: t, onBack, onToggleDetails 
         <Button variant="ghost" size="icon" className="size-control-sm" aria-label="Star" onClick={() => update(t.id, { starred: !t.starred })}>
           <Star className={cn("size-4", t.starred && "fill-gold text-gold")} />
         </Button>
-        {!t.assignee && <Button variant="secondary" size="sm" icon={UserCheck} onClick={assignMe}>Assign to me</Button>}
+        {!t.assignee && <Button variant="secondary" size="sm" icon={UserCheck} className="max-sm:size-control-sm max-sm:justify-center max-sm:gap-0 max-sm:px-0 max-sm:text-[0px]" title="Assign to me" aria-label="Assign to me" onClick={assignMe}>Assign to me</Button>}
         {closed ? (
-          <Button variant="secondary" size="sm" icon={RotateCcw} onClick={() => setStatus("Open")}>Reopen</Button>
+          <Button variant="secondary" size="sm" icon={RotateCcw} className="max-sm:size-control-sm max-sm:justify-center max-sm:gap-0 max-sm:px-0 max-sm:text-[0px]" title="Reopen" aria-label="Reopen" onClick={() => setStatus("Open")}>Reopen</Button>
         ) : (
-          <Button size="sm" icon={CheckCircle2} onClick={() => setStatus("Resolved")}>Resolve</Button>
+          <Button variant="success" size="sm" icon={CheckCircle2} className="max-sm:size-control-sm max-sm:justify-center max-sm:gap-0 max-sm:px-0 max-sm:text-[0px]" title="Resolve" aria-label="Resolve" onClick={() => setStatus("Resolved")}>Resolve</Button>
         )}
-        <Button variant="secondary" size="icon" className="size-control-sm hidden md:flex xl:hidden" onClick={onToggleDetails} aria-label="Details"><PanelRight className="size-4" /></Button>
+        <Button variant="secondary" size="icon" className="size-control-sm xl:hidden" onClick={onToggleDetails} aria-label="Details"><PanelRight className="size-4" /></Button>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 py-5">
+      <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-4 sm:py-5">
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
           {t.messages.map((m) => <Message key={m.id} m={m} />)}
           <div ref={end} />
         </div>
       </div>
 
-      <div className="p-4 pt-0">
-        <div className="mx-auto max-w-3xl rounded-card border border-line bg-surface shadow-float">
+      {/* mobile: chat-app style bar (attach · text · send) pinned at the bottom; desktop: card with a button row */}
+      <div className="border-t border-line bg-surface p-2.5 sm:border-0 sm:bg-transparent sm:p-4 sm:pt-0">
+        <div className="mx-auto flex max-w-3xl items-end gap-1.5 sm:block sm:rounded-card sm:border sm:border-line sm:bg-surface sm:shadow-float">
           <textarea
-            rows={3}
+            rows={2}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) send() }}
             placeholder={`Reply to ${t.userName}…`}
-            className="w-full resize-none bg-transparent px-4 py-3 text-body outline-none placeholder:text-muted"
+            className="order-2 sm:order-none max-h-28 min-w-0 flex-1 resize-none rounded-[20px] bg-subtle px-4 py-2.5 text-body outline-none placeholder:text-muted max-sm:h-10 sm:w-full sm:rounded-none sm:bg-transparent sm:py-3"
           />
-          <div className="flex items-center gap-1 px-3 pb-3">
-            <Button variant="ghost" size="icon" className="size-control-sm" aria-label="Attach" onClick={() => toast.info("Attachments", "Coming with the API")}><Paperclip className="size-4" /></Button>
+          <div className="contents sm:flex sm:items-center sm:gap-1 sm:px-3 sm:pb-3">
+            <Button variant="ghost" size="icon" className="order-1 size-10 shrink-0 sm:order-none sm:size-control-sm" aria-label="Attach" onClick={() => toast.info("Attachments", "Coming with the API")}><Paperclip className="size-4" /></Button>
             <span className="ml-auto mr-2 hidden text-caption text-muted sm:block">Ctrl + Enter to send</span>
-            <Button size="sm" icon={Send} disabled={!text.trim()} onClick={send}>Send</Button>
+            <Button size="sm" icon={Send} disabled={!text.trim()} onClick={send} aria-label="Send" className="order-3 sm:order-none max-sm:size-10 max-sm:justify-center max-sm:gap-0 max-sm:rounded-pill max-sm:px-0 max-sm:text-[0px]">Send</Button>
           </div>
         </div>
       </div>

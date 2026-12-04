@@ -17,6 +17,7 @@ import { DUAL_APPROVAL_LIMIT } from "@/data/withdrawals.mock"
 import { NEEDS_ACTION, useWithdrawalsStore } from "@/store/withdrawals.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 10
 const STATUSES = ["Pending review", "Awaiting 2nd approval", "Processing", "Completed", "Rejected", "Failed"]
@@ -77,7 +78,7 @@ export default function WithdrawalsPage() {
     { key: "requested", header: "Requested", render: (r) => <span className="text-secondary">{formatDate(r.requestedAt)}</span> },
     { key: "waiting", header: "Waiting", render: (r) => (NEEDS_ACTION.includes(r.status) ? <WaitingTime since={r.requestedAt} /> : <span className="text-muted">—</span>) },
     {
-      key: "status", header: "Status",
+      key: "status", header: "Status", mobileRender: (r) => <StatusBadge status={r.status} label={r.status === "Awaiting 2nd approval" ? "2nd approval" : undefined} />,
       render: (r) => (
         <span className="flex flex-col items-start gap-1">
           <StatusBadge status={r.status} />
@@ -88,7 +89,7 @@ export default function WithdrawalsPage() {
       ),
     },
     {
-      key: "amount", header: "Amount", align: "right",
+      key: "amount", header: "Amount", align: "right", mobileRender: (r) => <span className="text-body-strong">{formatMoney(r.amount, r.currency)}</span>,
       render: (r) => (
         <span className="flex flex-col items-end">
           <span className="text-body-strong">{formatMoney(r.amount, r.currency)}</span>
@@ -110,16 +111,16 @@ export default function WithdrawalsPage() {
     <>
       <PageHeader
         title="Withdrawals"
-        subtitle="Approve or reject money leaving TizoPay. Oldest requests are shown first."
+        subtitle="Approve or reject money leaving TizoPay"
         actions={
           <>
-            <Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${filtered.length} withdrawals · CSV`)}>Export</Button>
+            <Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${filtered.length} withdrawals · CSV`)}>Export</Button>
             <Button icon={FileSearch} disabled={!actionQueue.length} onClick={() => openReview(actionQueue[0], actionQueue)}>Start reviewing</Button>
           </>
         }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Pending review" value={formatNumber(pending.length)} icon={Hourglass} tone="warning"
           meta={<><span className="font-medium text-ink">{formatMoney(sum(pending))}</span> waiting</>} />
         <StatCard label="Awaiting 2nd approval" value={formatNumber(awaiting.length)} icon={UsersRound} tone="info"
@@ -131,7 +132,7 @@ export default function WithdrawalsPage() {
       </div>
 
       <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
           <Input icon={Search} placeholder="Search ID, user, bank or address" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
           <Select value={status} onChange={set(setStatus)}
             options={[
@@ -148,7 +149,8 @@ export default function WithdrawalsPage() {
           <span className="ml-auto flex items-center gap-1.5 text-caption text-muted">
             <Info className="size-3.5" /> {formatMoney(DUAL_APPROVAL_LIMIT)}+ needs 2 approvals
           </span>
-        </div>
+          <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${filtered.length} withdrawals · CSV`)}>Export</Button>
+        </FilterBar>
 
         <DataTable
           columns={columns}

@@ -20,6 +20,7 @@ import { useWalletsStore } from "@/store/wallets.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
 import { cn } from "@/utils/cn"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 12
 const KIND_ICON = { Hot: Flame, Cold: Lock, Bank: Landmark, Revenue: Vault }
@@ -74,7 +75,7 @@ function UserWallets() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search user or wallet ID" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
         <Select value={cur} onChange={set(setCur)}
           options={[{ value: "all", label: "All currencies" }, ...Object.keys(CURRENCIES).map((c) => ({ value: c, label: c, count: wallets.filter((w) => w.currency === c).length }))]} />
@@ -83,13 +84,17 @@ function UserWallets() {
         <Select value={sort} onChange={setSort} options={[{ value: "balance", label: "Highest balance" }, { value: "recent", label: "Recent activity" }]} />
         {hasFilters && <Button variant="ghost" onClick={() => { setQ(""); setCur("all"); setStatus("all"); setPage(1) }}>Clear filters</Button>}
         <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} wallets</span>
-      </div>
+        <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${wallets.length} wallets · CSV`)}>Export</Button>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} onRowClick={(w) => setOpen(w.id)} empty={{ icon: Wallet, title: "No wallets found", text: "Try changing the filters." }} />
-      <div className="border-t border-line"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
+      <div className="border-t border-line px-card py-3 empty:hidden max-md:border-0 max-md:px-0 max-md:pt-3"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
       {open && <WalletModal id={open} onClose={() => setOpen(null)} />}
     </>
   )
 }
+
+// long address -> first 8 … last 6, the copy button still copies the whole thing
+const shortAddr = (a) => (a && a.length > 18 && !a.includes(" ") ? `${a.slice(0, 8)}…${a.slice(-6)}` : a)
 
 function PlatformWallets() {
   const platform = useWalletsStore((s) => s.platform)
@@ -98,13 +103,13 @@ function PlatformWallets() {
   const cold = platform.find((p) => p.kind === "Cold")
 
   return (
-    <div className="grid gap-section p-card md:grid-cols-2 xl:grid-cols-3">
+    <div className="dt-mobile grid gap-3 max-md:pt-3 max-md:px-0 sm:gap-section p-card md:grid-cols-2 xl:grid-cols-3">
       {platform.map((p) => {
         const Icon = KIND_ICON[p.kind]
         const low = p.min > 0 && p.balance < p.min
         const pct = p.max ? Math.min(100, (p.balance / p.max) * 100) : null
         return (
-          <div key={p.id} className={cn("flex flex-col gap-4 rounded-card border p-card", low ? "border-danger" : "border-line")}>
+          <div key={p.id} className={"flex flex-col gap-4 rounded-card border border-line-strong bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-card"}>
             <div className="flex items-start gap-3">
               <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-sm", low ? "bg-danger-bg text-danger-text" : "bg-subtle text-secondary")}><Icon className="size-5" strokeWidth={1.75} /></span>
               <div className="min-w-0 flex-1">
@@ -123,8 +128,9 @@ function PlatformWallets() {
               </div>
             )}
             <div className="mt-auto flex items-center gap-2 border-t border-line pt-3">
-              <span className="min-w-0 flex-1 truncate font-mono text-caption text-muted">{p.address}</span>
+              <span className="min-w-0 truncate font-mono text-caption text-muted" title={p.address}>{shortAddr(p.address)}</span>
               {p.kind === "Hot" && <CopyButton value={p.address} />}
+              <span className="flex-1" />
               {p.kind === "Hot" && <Button variant={low ? "primary" : "secondary"} size="sm" icon={ArrowDownUp} onClick={() => setTopUp(p)}>Top up</Button>}
             </div>
           </div>
@@ -170,10 +176,10 @@ export default function WalletsPage() {
     <>
       <PageHeader
         title="Wallets"
-        actions={<Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${wallets.length} wallets · CSV`)}>Export</Button>}
+        actions={<Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${wallets.length} wallets · CSV`)}>Export</Button>}
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="User funds" value={formatMoney(userFunds)} icon={Wallet} tone="brand" meta={<>Across <span className="font-medium text-ink">{wallets.length}</span> wallets (USD value)</>} />
         <StatCard label="Reserves" value={formatMoney(reserves)} icon={Vault} tone={coverage >= 1 ? "success" : "danger"}
           meta={<><span className={cn("font-medium", coverage >= 1 ? "text-success-text" : "text-danger-text")}>{(coverage * 100).toFixed(0)}%</span> of user funds covered</>} />

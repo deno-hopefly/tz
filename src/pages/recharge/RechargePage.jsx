@@ -20,6 +20,7 @@ import { RECHARGE_CATEGORIES } from "@/data/recharge.mock"
 import { useRechargeStore } from "@/store/recharge.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 12
 const STATUSES = ["Success", "Pending", "Failed", "Refunded"]
@@ -92,7 +93,7 @@ function Orders() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search order, user, number or ref" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
         <Select value={status} onChange={set(setStatus)}
           options={[
@@ -104,9 +105,10 @@ function Orders() {
         <DateRangeFilter label="Date" value={range} onChange={set(setRange)} />
         {hasFilters && <Button variant="ghost" onClick={() => { setQ(""); setStatus("all"); setCategory("all"); setRange(null); setPage(1) }}>Clear filters</Button>}
         <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} orders</span>
-      </div>
+        <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${orders.length} orders · CSV`)}>Export</Button>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} onRowClick={openOne} empty={{ icon: Smartphone, title: "No orders found", text: "Try changing the filters." }} />
-      <div className="border-t border-line"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
+      <div className="border-t border-line px-card py-3 empty:hidden max-md:border-0 max-md:px-0 max-md:pt-3"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
 
       {current && (
         <ServiceOrderModal
@@ -152,9 +154,9 @@ export default function RechargePage() {
   return (
     <>
       <PageHeader title="Recharge & bills"
-        actions={<Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${orders.length} orders · CSV`)}>Export</Button>} />
+        actions={<Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${orders.length} orders · CSV`)}>Export</Button>} />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Orders today" value={formatNumber(today.length)} icon={Smartphone} tone="brand"
           meta={<><span className="font-medium text-ink">{formatMoney(today.reduce((s, o) => s + o.paidUsd, 0))}</span> paid</>} />
         <StatCard label="Success rate (24h)" value={`${done.length ? ((ok.length / done.length) * 100).toFixed(1) : 0}%`} icon={CheckCircle2} tone="success"

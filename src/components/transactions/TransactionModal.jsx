@@ -12,7 +12,6 @@ import { useTransactionsStore } from "@/store/transactions.store"
 import { useAuthStore } from "@/store/auth.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney } from "@/utils/format"
-import { TxnAmount } from "./txnUi"
 
 const plus = (iso, min) => new Date(new Date(iso).getTime() + min * 60000).toISOString()
 
@@ -81,12 +80,12 @@ export default function TransactionModal({ txnId, onClose, showUserLink = true }
         onClose={onClose}
         size="lg"
         avatar={txn.userName}
-        title={<TxnAmount txn={txn} className="text-h2" />}
+        title={`${type.label} details`}
         badges={<StatusBadge status={txn.status} />}
-        subtitle={`${txn.id} · ${type.label} · ${txn.userName} · ${formatDate(txn.date)}`}
+        subtitle={`${txn.userName} · ${txn.id} · ${formatDate(txn.date)}`}
         footerStart={
           showUserLink && (
-            <Link to={`/users/${txn.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
+            <Link to={`/users/${txn.userId}`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line">
               <ExternalLink className="size-4" /> View user
             </Link>
           )

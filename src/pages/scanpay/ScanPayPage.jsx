@@ -21,6 +21,7 @@ import { useScanPayStore } from "@/store/scanpay.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
 import { cn } from "@/utils/cn"
+import FilterBar from "@/components/ui/FilterBar"
 
 const DAY = 24 * 3600000
 const KYB_TONE = { Verified: "success", Pending: "warning", Rejected: "danger" }
@@ -74,7 +75,7 @@ function KybModal({ m, onClose }) {
     <>
       <Modal open onClose={onClose} size="lg" icon={Store} title={m.name} subtitle={`${m.id} · ${m.category} · ${m.city}`}
         footer={pending ? (
-          <><Button variant="danger-soft" icon={XCircle} onClick={() => setConfirm("reject")}>Reject</Button><Button icon={CheckCircle2} onClick={() => setConfirm("approve")}>Approve merchant</Button></>
+          <><Button variant="danger-soft" icon={XCircle} onClick={() => setConfirm("reject")}>Reject</Button><Button variant="success" icon={CheckCircle2} onClick={() => setConfirm("approve")}>Approve merchant</Button></>
         ) : <Button variant="secondary" onClick={onClose}>Close</Button>}>
         <div className="flex flex-col gap-section">
           {m.note && <div className={cn("flex gap-3 rounded-sm px-4 py-3 text-body", m.kyb === "Rejected" ? "bg-danger-bg text-danger-text" : "bg-warning-bg text-warning-text")}><AlertTriangle className="mt-0.5 size-4 shrink-0" /> {m.note}</div>}
@@ -156,10 +157,11 @@ function Merchants() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Select value={kyb} onChange={setKyb} options={[{ value: "all", label: "All merchants", count: merchants.length }, ...["Pending", "Verified", "Rejected"].map((k) => ({ value: k, label: k, count: merchants.filter((m) => m.kyb === k).length }))]} />
         <span className="ml-auto text-caption text-muted">Merchant fee {MDR}% · settled next working day</span>
-      </div>
+        <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${orders.length} QR payments · CSV`)}>Export</Button>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} onRowClick={(m) => setOpen(m.id)} empty={{ icon: Store, title: "No merchants", text: "Try another filter." }} />
       {current && <KybModal m={current} onClose={() => setOpen(null)} />}
       <ConfirmModal open={!!pause} onClose={() => setPause(null)} icon={Store} title={`Pause ${pause?.name}?`}
@@ -243,9 +245,9 @@ export default function ScanPayPage() {
   return (
     <>
       <PageHeader title="Scan & Pay"
-        actions={<Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${orders.length} QR payments · CSV`)}>Export</Button>} />
+        actions={<Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${orders.length} QR payments · CSV`)}>Export</Button>} />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="QR payments today" value={formatMoney(ok.reduce((s, o) => s + o.amount, 0))} icon={QrCode} tone="brand" meta={<><span className="font-medium text-ink">{ok.length}</span> successful card payments</>} />
         <StatCard label="Approval rate" value={`${finished.length ? ((ok.length / finished.length) * 100).toFixed(1) : 0}%`} icon={CheckCircle2} tone="success" meta="Declines: frozen card, no balance, limits" />
         <StatCard label="Live merchants" value={formatNumber(live.length)} icon={Store} tone="info" meta={<><span className="font-medium text-ink">{pendingKyb.length}</span> waiting for KYB review</>} />
@@ -261,7 +263,7 @@ export default function ScanPayPage() {
           ]} />
         {tab === "payments" ? <Payments /> : tab === "merchants" ? <Merchants /> : <Disputes />}
       </Card>
-      <p className="flex items-center gap-1.5 text-caption text-muted"><ExternalLink className="size-3.5" /> Users pay by scanning a merchant QR with a TizoPay card. Card limits and controls from Virtual Cards apply.</p>
+      <p className="flex items-start gap-2 rounded-sm border border-line bg-surface px-3.5 py-3 text-caption leading-relaxed text-muted"><ExternalLink className="mt-0.5 size-3.5 shrink-0" /> Users pay by scanning a merchant QR with a TizoPay card. Card limits and controls from Virtual Cards apply.</p>
     </>
   )
 }

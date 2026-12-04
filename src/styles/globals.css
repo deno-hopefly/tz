@@ -13,7 +13,10 @@
     background: var(--color-page);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv11", "ss01";
+    word-spacing: 0.06em; /* Plus Jakarta Sans has a narrow space */
+  }
+  button, input, textarea, select {
+    word-spacing: inherit;
   }
 
   /* All headings follow the type scale - never style them per page. */
@@ -120,4 +123,72 @@
   .logo-dark { display: none; }
   :root[data-theme="dark"] .logo-light { display: none; }
   :root[data-theme="dark"] .logo-dark { display: block; }
+}
+
+/* Grid items may shrink below their content (wide tables / images never push the page sideways on mobile) */
+main .grid > * {
+  min-width: 0;
+}
+
+/* Charts: no browser focus box when a chart is clicked / tapped */
+.recharts-wrapper:focus,
+.recharts-wrapper *:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* IDs (font-mono) use the UI font - keep digits evenly spaced */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables: every cell uses one size + weight (no bold names, no small IDs / dates).
+   Status badges and avatars keep their own style (data-keep). Muted sub-lines keep their colour. */
+.data-cell,
+.data-cell *:not([data-keep], [data-keep] *) {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: normal;
+}
+.data-cell .text-secondary:not([data-keep] *) {
+  color: var(--color-ink);
+}
+
+/* Every table header: small caps style (DataTable and hand-written tables) */
+thead th {
+  font-size: var(--text-overline);
+  line-height: var(--text-overline--line-height);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Mobile: a section that holds a table shows its rows as separate cards -
+   the section box itself disappears (no border / background / side padding). */
+@media (max-width: 767px) {
+  .ui-card:has(.dt-mobile) {
+    border: 0;
+    background: transparent;
+  }
+  .ui-card:has(.dt-mobile) > header,
+  .ui-card:has(.dt-mobile) > footer,
+  .ui-card:has(.dt-mobile) .filterbar {
+    padding-left: 0;
+    padding-right: 0;
+    border-top: 0;
+  }
+  .ui-card:has(.dt-mobile) .filterbar {
+    padding-top: 0;
+  }
+  .ui-card:has(.dt-mobile) > div > .border-t {
+    border-top: 0;
+  }
+}
+
+/* Desktop: the table section at the end of a page stretches to the bottom of the screen;
+   rows start at the top, an empty state sits centred in the space. */
+@media (min-width: 768px) {
+  .ui-card:has(.dt-desktop):last-child { flex-grow: 1; }
+  .ui-card:has(.dt-desktop) > div:has(> .dt-desktop) { display: flex; flex-direction: column; }
+  .ui-card:has(.dt-desktop) > div > .dt-desktop { flex-grow: 1; }
 }

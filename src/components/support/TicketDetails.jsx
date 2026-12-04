@@ -34,7 +34,7 @@ export default function TicketDetails({ ticket: t, open, onClose }) {
   }
 
   return (
-    <aside className={cn("min-h-0 w-80 shrink-0 flex-col overflow-y-auto border-l border-line", open ? "flex" : "hidden xl:flex")}>
+    <aside className={cn("min-h-0 w-80 shrink-0 flex-col overflow-y-auto border-l border-line max-md:absolute max-md:inset-0 max-md:z-10 max-md:w-full max-md:border-0 max-md:bg-surface", open ? "flex" : "hidden xl:flex")}>
       <div className="flex items-center justify-between border-b border-line px-5 py-4">
         <h3>Ticket details</h3>
         <button onClick={onClose} className="text-muted hover:text-ink xl:hidden" aria-label="Close"><X className="size-4" /></button>

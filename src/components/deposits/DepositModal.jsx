@@ -109,12 +109,12 @@ export default function DepositModal({ id, queue = [], onNavigate, onClose }) {
         onClose={onClose}
         size="lg"
         avatar={d.userName}
-        title={`+${formatMoney(d.received, d.currency)}`}
+        title="Deposit details"
         badges={<><StatusBadge status={d.status} /></>}
-        subtitle={`${d.id} · ${d.userName} · ${formatDate(d.createdAt)}`}
+        subtitle={`${d.userName} · ${d.id} · ${formatDate(d.createdAt)}`}
         nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
-          <Link to={`/users/${d.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
+          <Link to={`/users/${d.userId}`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line">
             <ExternalLink className="size-4" /> View user
           </Link>
         }

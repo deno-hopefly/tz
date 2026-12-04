@@ -42,7 +42,7 @@ export default function KycTab({ user, detail }) {
       <div className="flex flex-col gap-section">
         <Card title="Review" subtitle="Decision is saved in the audit log">
           <div className="flex flex-col gap-2">
-            <Button className="w-full justify-center" icon={CheckCircle2} disabled={user.kyc === "Approved"} onClick={() => setDecision("approve")}>Approve KYC</Button>
+            <Button variant="success" className="w-full justify-center" icon={CheckCircle2} disabled={user.kyc === "Approved"} onClick={() => setDecision("approve")}>Approve KYC</Button>
             <Button variant="secondary" className="w-full justify-center" icon={RotateCcw} onClick={() => setDecision("resubmit")}>Ask to resubmit</Button>
             <Button variant="danger-soft" className="w-full justify-center" icon={XCircle} disabled={user.kyc === "Rejected"} onClick={() => setDecision("reject")}>Reject KYC</Button>
           </div>

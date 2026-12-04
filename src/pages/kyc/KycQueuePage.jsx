@@ -17,6 +17,7 @@ import { getUserDetail } from "@/data/userDetail.mock"
 import { formatDate } from "@/utils/format"
 import { cn } from "@/utils/cn"
 import KycReviewModal from "./KycReviewModal"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 10
 const STATUSES = ["Pending", "Resubmit", "Approved", "Rejected"]
@@ -107,16 +108,16 @@ export default function KycQueuePage() {
     <>
       <PageHeader
         title="KYC Verification"
-        subtitle="Review identity documents submitted by users. Oldest requests are shown first."
+        subtitle="Review user identity documents"
         actions={
           <>
-            <Button variant="secondary" icon={Download}>Export</Button>
+            <Button variant="secondary" icon={Download} className="max-md:hidden">Export</Button>
             <Button icon={FileSearch} disabled={!firstPending} onClick={() => openReview(firstPending, pendingQueue)}>Start reviewing</Button>
           </>
         }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Pending review" value={pending.length} icon={Hourglass} tone="warning"
           meta={overdue ? <><span className="font-medium text-danger-text">{overdue}</span> waiting more than 48h</> : "All within 48h SLA"} />
         <StatCard label="Approved" value={countOf("Approved")} icon={CheckCircle2} tone="success" meta="Verified users" />
@@ -126,7 +127,7 @@ export default function KycQueuePage() {
       </div>
 
       <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
           <Input icon={Search} placeholder="Search name, email or user ID" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-72" />
           <Select value={status} onChange={set(setStatus)}
             options={[{ value: "all", label: "All status", count: all.length }, ...STATUSES.map((s) => ({ value: s, label: s, count: countOf(s) }))]} />
@@ -137,7 +138,8 @@ export default function KycQueuePage() {
           <DateRangeFilter label="Submitted" value={range} onChange={set(setRange)} />
           {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
           <span className="ml-auto text-caption text-muted tabular">{filtered.length} results</span>
-        </div>
+          <Button variant="secondary" icon={Download} className="md:hidden">Export</Button>
+        </FilterBar>
 
         <DataTable
           columns={columns}

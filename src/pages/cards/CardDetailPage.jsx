@@ -1,11 +1,11 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { ChevronLeft, CreditCard, Gauge, Globe, Plane, Repeat, Store, Wifi } from "lucide-react"
+import { Calendar, ChevronLeft, Palette, CreditCard, Gauge, Globe, Hash, Plane, Repeat, Store, User, Wifi } from "lucide-react"
 import DetailHeader from "@/components/ui/DetailHeader"
 import Card from "@/components/ui/Card"
 import Button from "@/components/ui/Button"
 import StatusBadge from "@/components/ui/StatusBadge"
-import DetailList from "@/components/ui/DetailList"
+import DetailList, { CopyButton } from "@/components/ui/DetailList"
 import DataTable from "@/components/ui/DataTable"
 import EmptyState from "@/components/ui/EmptyState"
 import Switch from "@/components/ui/Switch"
@@ -84,12 +84,13 @@ export default function CardDetailPage() {
 
       <DetailHeader
         leading={<CardFace card={card} size="sm" />}
-        title={`${card.name} •••• ${card.last4}`}
+        title={card.name}
         badges={<><StatusBadge status={card.status} />{card.isDefault && <StatusBadge status="Default card" tone="info" />}</>}
         meta={[
-          <Link key="u" to={`/users/${card.userId}`} className="font-medium text-ink hover:underline">{card.userName}</Link>,
-          <span key="id" className="font-mono text-caption">{card.id}</span>,
-          `Issued ${formatDate(card.issuedAt)}`,
+          <span key="no" className="flex items-center gap-1.5 font-mono tabular text-ink"><CreditCard className="size-3.5 shrink-0 text-muted" strokeWidth={1.75} />•••• {card.last4}<CopyButton value={card.last4} /></span>,
+          <Link key="u" to={`/users/${card.userId}`} className="flex items-center gap-1.5 font-medium text-ink hover:underline"><User className="size-3.5 shrink-0 text-muted" strokeWidth={1.75} />{card.userName}</Link>,
+          <span key="id" className="flex items-center gap-1.5 font-mono text-caption"><Hash className="size-3.5 shrink-0 text-muted" strokeWidth={1.75} />{card.id}<CopyButton value={card.id} /></span>,
+          <span key="iss" className="flex items-center gap-1.5"><Calendar className="size-3.5 shrink-0 text-muted" strokeWidth={1.75} />Issued {formatDate(card.issuedAt)}</span>,
         ]}
         actions={
           (acts.freeze || acts.terminate) && (
@@ -113,10 +114,10 @@ export default function CardDetailPage() {
               <DetailList
                 items={[
                   { label: "Available balance", value: formatMoney(card.balance) },
-                  { label: "Card number", value: `•••• •••• •••• ${card.last4}`, mono: true },
-                  { label: "Design", value: card.design },
+                  { label: "Card number", value: `•••• ${card.last4}`, copy: card.last4, mono: true, icon: CreditCard },
+                  { label: "Design", value: card.design, icon: Palette },
                   { label: "Type", value: card.type },
-                  { label: "Network", value: card.network },
+                  { label: "Network", value: card.network, icon: Globe },
                   { label: "Expiry", value: card.expiry, mono: true },
                   { label: "Last used", value: card.lastUsed ? formatDate(card.lastUsed) : "Never" },
                   { label: "Card ID", value: card.id, copy: card.id, mono: true },

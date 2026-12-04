@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
-import { Search } from "lucide-react"
+import { Download, Search } from "lucide-react"
+import { toast } from "@/store/toast.store"
 import Button from "@/components/ui/Button"
 import Input from "@/components/ui/Input"
 import Select from "@/components/ui/Select"
@@ -11,6 +12,7 @@ import Avatar from "@/components/ui/Avatar"
 import { WaitingTime } from "@/components/withdrawals/withdrawalUi"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
 import ServiceOrderModal from "./ServiceOrderModal"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 12
 
@@ -82,7 +84,7 @@ export default function OrdersPanel({ orders, updateOrder, statuses, attention =
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search order, user or reference" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
         <Select value={status} onChange={set(setStatus)}
           options={[
@@ -94,9 +96,10 @@ export default function OrdersPanel({ orders, updateOrder, statuses, attention =
         <DateRangeFilter label={dateLabel} value={range} onChange={set(setRange)} />
         {hasFilters && <Button variant="ghost" onClick={() => { setQ(""); setStatus("all"); setCat("all"); setRange(null); setPage(1) }}>Clear filters</Button>}
         <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} orders</span>
-      </div>
+        <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${filtered.length} orders · CSV`)}>Export</Button>
+      </FilterBar>
       <DataTable columns={cols} rows={rows} onRowClick={openOne} empty={{ icon: emptyIcon, title: "No orders found", text: "Try changing the filters." }} />
-      <div className="border-t border-line"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
+      <div className="border-t border-line px-card py-3 empty:hidden max-md:border-0 max-md:px-0 max-md:pt-3"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
 
       {current && (
         <ServiceOrderModal

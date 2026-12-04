@@ -10,6 +10,7 @@ import Pagination from "@/components/ui/Pagination"
 import TransactionModal from "@/components/transactions/TransactionModal"
 import { TXN_TYPES } from "@/data/transactions.mock"
 import { TXN_COLUMNS, useUserTransactions } from "./txnColumns"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 10
 
@@ -37,7 +38,7 @@ export default function TransactionsTab({ user }) {
 
   return (
     <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search ID or description" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-72" />
         <Select value={type} onChange={set(setType)}
           options={[{ value: "all", label: "All types" }, ...types.map((t) => ({ value: t, label: TXN_TYPES[t].label, count: all.filter((x) => x.type === t).length }))]} />
@@ -46,7 +47,7 @@ export default function TransactionsTab({ user }) {
         <DateRangeFilter value={range} onChange={set(setRange)} />
         {hasFilters && <Button variant="ghost" onClick={() => { setQ(""); setType("all"); setStatus("all"); setRange(null); setPage(1) }}>Clear filters</Button>}
         <Button variant="secondary" icon={Download} className="ml-auto">Export</Button>
-      </div>
+      </FilterBar>
       <DataTable
         columns={TXN_COLUMNS}
         rows={filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}

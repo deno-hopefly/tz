@@ -17,6 +17,7 @@ import { useApprovalsStore } from "@/store/approvals.store"
 import { useWithdrawalsStore } from "@/store/withdrawals.store"
 import { useAuthStore } from "@/store/auth.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const DAY = 24 * 3600000
 
@@ -91,7 +92,7 @@ export default function ApprovalsPage() {
         actions={<Button icon={FileSearch} disabled={!forMe.length} onClick={() => { const list = [...forMe].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)); openOne(list[0], list) }}>Start reviewing</Button>}
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Waiting for you" value={formatNumber(forMe.length)} icon={UserCheck} tone="warning" meta="Requests made by other admins" />
         <StatCard label="All pending" value={formatNumber(pending.length)} icon={Hourglass} tone="info"
           meta={<><span className="font-medium text-ink">{pending.filter((r) => r.maker === me).length}</span> made by you</>} />
@@ -111,7 +112,7 @@ export default function ApprovalsPage() {
       )}
 
       <Card flush>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
           <Input icon={Search} placeholder="Search request or admin" value={q} onChange={(e) => setQ(e.target.value)} className="w-full sm:w-64" />
           <Select value={status} onChange={setStatus}
             options={[
@@ -123,7 +124,7 @@ export default function ApprovalsPage() {
           <Select value={type} onChange={setType} options={[{ value: "all", label: "All types" }, ...Object.entries(APPROVAL_TYPES).map(([k, t]) => ({ value: k, label: t.label }))]} />
           {hasFilters && <Button variant="ghost" onClick={() => { setQ(""); setStatus("mine"); setType("all") }}>Clear filters</Button>}
           <span className="ml-auto text-caption text-muted">Requests expire after 48h</span>
-        </div>
+        </FilterBar>
         <DataTable
           columns={columns}
           rows={filtered}

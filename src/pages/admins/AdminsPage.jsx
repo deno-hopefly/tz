@@ -20,6 +20,7 @@ import { useAdminsStore } from "@/store/admins.store"
 import { useAuthStore } from "@/store/auth.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const ONLINE_MIN = 15
 const isOnline = (a) => a.lastActive && Date.now() - new Date(a.lastActive) < ONLINE_MIN * 60000
@@ -94,7 +95,7 @@ function AdminsTable({ onEdit, onAction }) {
         : <span className="flex flex-col"><span className="text-secondary">{isOnline(a) ? "Online now" : formatDate(a.lastActive)}</span><span className="font-mono text-caption text-muted">{a.lastIp}</span></span>,
     },
     {
-      key: "menu", header: "", align: "right",
+      key: "menu", header: "", align: "right", width: 56,
       render: (a) => {
         const items = menu(a).filter((it, i, arr) => !(it.divider && (i === arr.length - 1 || i === 0)))
         return items.length ? (
@@ -106,7 +107,7 @@ function AdminsTable({ onEdit, onAction }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} className="w-full sm:w-64" />
         <Select value={role} onChange={setRole}
           options={[{ value: "all", label: "All roles" }, ...roles.map((r) => ({ value: r.id, label: r.name, count: admins.filter((a) => a.role === r.id).length }))]} />
@@ -114,7 +115,7 @@ function AdminsTable({ onEdit, onAction }) {
           options={[{ value: "all", label: "All status" }, ...["Active", "Invited", "Suspended"].map((s) => ({ value: s, label: s, count: admins.filter((a) => a.status === s).length }))]} />
         {hasFilters && <Button variant="ghost" onClick={() => { setQ(""); setRole("all"); setStatus("all") }}>Clear filters</Button>}
         <span className="ml-auto text-caption text-muted tabular">{formatNumber(rows.length)} admins</span>
-      </div>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} empty={{ icon: Users, title: "No admins found", text: "Try changing the filters." }} />
     </>
   )
@@ -142,7 +143,7 @@ export default function AdminsPage() {
         actions={<Button icon={UserPlus} onClick={() => setForm({ admin: null })}>Invite admin</Button>}
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Active admins" value={formatNumber(active.length)} icon={Users} tone="brand"
           meta={<><span className="font-medium text-ink">{active.filter(isOnline).length}</span> online now</>} />
         <StatCard label="Pending invites" value={formatNumber(invited.length)} icon={MailCheck} tone="info" meta="Waiting for them to sign up" />

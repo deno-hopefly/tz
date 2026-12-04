@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { ArrowUpRight, CheckCircle2, ExternalLink, Eye, Snowflake, XCircle } from "lucide-react"
+import { ArrowUpRight, CheckCircle2, ExternalLink, Eye, ShieldAlert, Snowflake, XCircle } from "lucide-react"
 import Modal, { ModalSection } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import Avatar from "@/components/ui/Avatar"
@@ -99,12 +99,13 @@ export default function RiskAlertModal({ id, queue = [], onNavigate, onClose }) 
         open
         onClose={onClose}
         size="lg"
+        icon={ShieldAlert}
         title={a.ruleName}
         badges={<><RiskBadge risk={riskLevel(a.score)} score={a.score} /><StatusBadge status={a.status} /></>}
         subtitle={`${a.id} · ${a.category} · ${formatDate(a.createdAt)}`}
         nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
-          <Link to={`/users/${a.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
+          <Link to={`/users/${a.userId}`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line">
             <ExternalLink className="size-4" /> View user
           </Link>
         }
@@ -136,11 +137,13 @@ export default function RiskAlertModal({ id, queue = [], onNavigate, onClose }) 
             <div className="flex items-center gap-3 rounded-sm border border-line p-4">
               <Avatar name={a.userName} />
               <div className="min-w-0 flex-1">
-                <p className="text-body-strong">{a.userName}</p>
-                <p className="text-caption text-muted">{a.userId} · {a.userCountry}</p>
+                <p className="truncate text-body-strong">{a.userName}</p>
+                <p className="truncate text-caption text-muted">{a.userId} · {a.userCountry}</p>
               </div>
-              <StatusBadge status={a.kyc} />
-              {user && <StatusBadge status={user.status} />}
+              <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
+                <StatusBadge status={a.kyc} />
+                {user && <StatusBadge status={user.status} />}
+              </div>
             </div>
             <DetailList items={a.signals.map(([label, value]) => ({ label, value }))} />
           </ModalSection>
@@ -154,8 +157,10 @@ export default function RiskAlertModal({ id, queue = [], onNavigate, onClose }) 
                       <span className="block text-body-strong">{e.label}</span>
                       <span className="block font-mono text-caption text-muted">{e.id} · {formatDate(e.at)}</span>
                     </span>
-                    {e.flagged && <StatusBadge status="Flagged" tone="danger" />}
-                    <span className="text-body-strong tabular">{formatMoney(e.amount)}</span>
+                    <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row-reverse sm:items-center sm:gap-3">
+                      <span className="text-body-strong tabular">{formatMoney(e.amount)}</span>
+                      {e.flagged && <StatusBadge status="Flagged" tone="danger" />}
+                    </span>
                   </div>
                 ))}
               </div>

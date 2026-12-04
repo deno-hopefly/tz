@@ -41,7 +41,7 @@ export default function KycReviewModal({ user, queue, onNavigate, onClose }) {
         subtitle={`${user.id} · ${kyc.docType} · ${user.country}`}
         nav={{ index: idx, total: queue.length, onPrev: prev && (() => go(prev)), onNext: next && (() => go(next)) }}
         footerStart={
-          <Link to={`/users/${user.id}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
+          <Link to={`/users/${user.id}`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line">
             <ExternalLink className="size-4" /> Open full profile
           </Link>
         }
@@ -49,7 +49,7 @@ export default function KycReviewModal({ user, queue, onNavigate, onClose }) {
           <>
             <Button variant="danger-soft" icon={XCircle} disabled={user.kyc === "Rejected"} onClick={() => setDecision("reject")}>Reject</Button>
             <Button variant="secondary" icon={RotateCcw} onClick={() => setDecision("resubmit")}>Resubmit</Button>
-            <Button icon={CheckCircle2} disabled={user.kyc === "Approved" || !allChecked} title={!allChecked ? "Complete the checklist first" : undefined} onClick={() => setDecision("approve")}>Approve</Button>
+            <Button variant="success" icon={CheckCircle2} disabled={user.kyc === "Approved" || !allChecked} title={!allChecked ? "Complete the checklist first" : undefined} onClick={() => setDecision("approve")}>Approve</Button>
           </>
         }
       >

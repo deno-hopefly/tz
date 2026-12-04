@@ -1,6 +1,7 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
 import { ChevronDown, LogOut, Settings, X } from "lucide-react"
+import { useEscapeStack } from "@/hooks/useEscapeStack"
 import { NAVIGATION } from "@/constants/navigation"
 import { useUIStore } from "@/store/ui.store"
 import { useUsersStore } from "@/store/users.store"
@@ -114,13 +115,23 @@ function NavGroup({ group, collapsed, onNavigate }) {
   )
 }
 
-function SidebarContent({ collapsed, onNavigate }) {
+function SidebarContent({ collapsed, onNavigate, mobile }) {
   const askLogout = useAuthStore((s) => s.askLogout)
   return (
     <div className="flex h-full flex-col">
-      <div className={cn("flex h-header shrink-0 items-center mt-2", collapsed ? "justify-center" : "px-5")}>
-        <Logo collapsed={collapsed} variant="white" />
+      <div className={cn("flex h-header shrink-0 items-center mt-2", collapsed ? "justify-center" : "px-5", mobile && "mt-0 justify-between pr-4")}>
+        <Logo collapsed={collapsed} variant="white" size={mobile ? "sm" : "md"} />
+        {mobile && (
+          <button
+            onClick={onNavigate}
+            aria-label="Close menu"
+            className="flex size-9 items-center justify-center rounded-pill bg-white/8 text-white/80 transition-colors hover:bg-white/12 hover:text-white"
+          >
+            <X className="size-[18px]" />
+          </button>
+        )}
       </div>
+
 
       <nav className="scroll-dark flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4">
         <div className="flex flex-col gap-4">
@@ -130,7 +141,7 @@ function SidebarContent({ collapsed, onNavigate }) {
         </div>
       </nav>
 
-      <div className="flex shrink-0 flex-col gap-1 border-t border-white/8 p-3">
+      <div className={cn("flex shrink-0 flex-col gap-1 border-t border-white/8 p-3", mobile && "pb-[max(0.75rem,env(safe-area-inset-bottom))]")}>
         <NavItem item={{ label: "Settings", to: "/settings", icon: Settings }} collapsed={collapsed} onClick={onNavigate} />
         <button
           onClick={() => { onNavigate?.(); askLogout() }}
@@ -150,6 +161,15 @@ function SidebarContent({ collapsed, onNavigate }) {
 
 export default function Sidebar() {
   const { sidebarCollapsed, mobileSidebarOpen, setMobileSidebar } = useUIStore()
+  const close = () => setMobileSidebar(false)
+  useEscapeStack(mobileSidebarOpen, close)
+  // lock the page behind the drawer
+  useEffect(() => {
+    if (!mobileSidebarOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => { document.body.style.overflow = prev }
+  }, [mobileSidebarOpen])
   return (
     <>
       <aside
@@ -162,13 +182,10 @@ export default function Sidebar() {
       </aside>
 
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-overlay" onClick={() => setMobileSidebar(false)} />
-          <aside className="relative h-full w-sidebar bg-sidebar">
-            <button className="absolute top-5 right-4 z-10 text-white/70 hover:text-white" onClick={() => setMobileSidebar(false)}>
-              <X className="size-5" />
-            </button>
-            <SidebarContent onNavigate={() => setMobileSidebar(false)} />
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="animate-fade absolute inset-0 bg-overlay" onClick={close} />
+          <aside className="animate-drawer relative h-full w-[86%] max-w-[320px] overflow-hidden rounded-r-[20px] bg-sidebar shadow-float">
+            <SidebarContent mobile onNavigate={close} />
           </aside>
         </div>
       )}

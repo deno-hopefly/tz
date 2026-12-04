@@ -20,6 +20,7 @@ import { AUDIENCES, CHANNELS, DEEP_LINKS } from "@/data/notifications.mock"
 import { useNotificationsStore } from "@/store/notifications.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const audienceLabel = (v) => AUDIENCES.find((a) => a.value === v)?.label
 const channelLabels = (list) => list.map((c) => CHANNELS.find((x) => x.key === c).label).join(" · ")
@@ -102,12 +103,12 @@ function Campaigns() {
   const current = campaigns.find((c) => c.id === open)
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search notifications" value={q} onChange={(e) => setQ(e.target.value)} className="w-full sm:w-64" />
         <Select value={status} onChange={setStatus}
           options={[{ value: "all", label: "All status", count: campaigns.length }, ...["Draft", "Scheduled", "Sent", "Cancelled"].map((s) => ({ value: s, label: s, count: campaigns.filter((c) => c.status === s).length }))]} />
         {(q || status !== "all") && <Button variant="ghost" onClick={() => { setQ(""); setStatus("all") }}>Clear filters</Button>}
-      </div>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} onRowClick={(c) => setOpen(c.id)} empty={{ icon: BellRing, title: "No notifications", text: "Create one with New notification." }} />
       {current && <CampaignModal c={current} onClose={() => setOpen(null)} />}
     </>
@@ -149,7 +150,7 @@ function Templates() {
             <tr className="h-row-head border-b border-line text-left text-caption text-muted">
               <th className="px-card font-medium">Event</th>
               {CHANNELS.map((c) => <th key={c.key} className="px-3 text-center font-medium">{c.label}</th>)}
-              <th className="w-24 px-card" />
+              <th className="w-24 px-card text-right font-medium">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -196,7 +197,7 @@ export default function NotificationsPage() {
     <>
       <PageHeader title="Notifications" actions={<Button icon={Plus} onClick={() => setCompose(true)}>New notification</Button>} />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Messages delivered" value={formatNumber(delivered)} icon={Send} tone="brand" meta={<>From <span className="font-medium text-ink">{sent.length}</span> sent campaigns</>} />
         <StatCard label="Avg. open rate" value={pct(opened, delivered)} icon={MailOpen} tone="success" meta="Push, in-app and email" />
         <StatCard label="Scheduled" value={formatNumber(campaigns.filter((c) => c.status === "Scheduled").length)} icon={CalendarClock} tone="info" meta="Waiting to go out" />

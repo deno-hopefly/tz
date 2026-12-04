@@ -16,12 +16,12 @@ const STATUS_TONE = {
   frozen: "info", locked: "info", "on hold": "info", resubmit: "info",
 }
 
-export default function StatusBadge({ status, tone }) {
-  const [box, dot] = TONES[tone || STATUS_TONE[String(status).toLowerCase()] || "neutral"]
+// label: shorter text to show (colour still comes from status)
+export default function StatusBadge({ status, tone, label }) {
+  const [box] = TONES[tone || STATUS_TONE[String(status).toLowerCase()] || "neutral"]
   return (
-    <span className={cn("inline-flex h-badge items-center gap-1.5 rounded-pill px-2.5 text-caption font-medium whitespace-nowrap", box)}>
-      <span className={cn("size-1.5 rounded-pill", dot)} />
-      {status}
+    <span data-keep className={cn("inline-flex h-badge items-center rounded-pill px-2.5 text-caption font-medium whitespace-nowrap", box)}>
+      {label || status}
     </span>
   )
 }

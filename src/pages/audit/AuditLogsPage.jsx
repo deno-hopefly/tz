@@ -17,6 +17,7 @@ import { useAdminsStore } from "@/store/admins.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatNumber } from "@/utils/format"
 import { cn } from "@/utils/cn"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 15
 const DAY = 24 * 3600000
@@ -52,7 +53,19 @@ export default function AuditLogsPage() {
   const activeAdmins = new Set(today.filter((l) => l.adminName).map((l) => l.adminId)).size
 
   const columns = [
-    { key: "at", header: "Time", render: (l) => <span className="whitespace-nowrap text-secondary tabular">{formatDate(l.at)}</span> },
+    {
+      key: "at", header: "Time",
+      // mobile card: what happened, who and when (time alone says nothing)
+      mobileRender: (l) => (
+        <span className="flex items-center gap-3">
+          <Avatar name={l.adminName || "?"} />
+          <span className="min-w-0">
+            <span className={cn("block", l.result === "Failed" && "text-danger-text")}>{l.action}</span>
+            <span data-keep className="block truncate text-caption text-muted">{l.adminName || "Unknown"} · {formatDate(l.at)}</span>
+          </span>
+        </span>
+      ),
+      render: (l) => <span className="whitespace-nowrap text-secondary tabular">{formatDate(l.at)}</span> },
     {
       key: "admin", header: "Admin",
       render: (l) => (
@@ -93,10 +106,10 @@ export default function AuditLogsPage() {
     <>
       <PageHeader
         title="Audit logs"
-        actions={<Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${filtered.length} events · CSV`)}>Export</Button>}
+        actions={<Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${filtered.length} events · CSV`)}>Export</Button>}
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Events today" value={formatNumber(today.length)} icon={Activity} tone="brand" meta="Every admin action is recorded" />
         <StatCard label="Critical actions" value={formatNumber(critical.length)} icon={ShieldAlert} tone="danger" meta="Last 24 hours" />
         <StatCard label="Failed logins" value={formatNumber(failedLogins.length)} icon={LogIn} tone="warning" meta="Last 24 hours" />
@@ -104,7 +117,7 @@ export default function AuditLogsPage() {
       </div>
 
       <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
           <Input icon={Search} placeholder="Search action, admin, target or IP" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
           <Select value={admin} onChange={set(setAdmin)}
             options={[{ value: "all", label: "All admins" }, ...admins.filter((a) => a.status !== "Invited").map((a) => ({ value: a.id, label: a.name }))]} />
@@ -115,7 +128,8 @@ export default function AuditLogsPage() {
           <DateRangeFilter label="Date" value={range} onChange={set(setRange)} />
           {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
           <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} events</span>
-        </div>
+          <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${filtered.length} events · CSV`)}>Export</Button>
+        </FilterBar>
         <DataTable
           columns={columns}
           rows={rows}

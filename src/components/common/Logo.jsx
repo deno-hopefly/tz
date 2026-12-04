@@ -3,6 +3,7 @@ import { cn } from "@/utils/cn"
 const BRAND = "/assets/brand"
 
 const SIZES = {
+  sm: "h-9",   // mobile top bar (36px)
   md: "h-12",  // sidebar header (48px)
   lg: "h-14",  // login page (56px)
 }

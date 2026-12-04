@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/utils/cn"
 
 export default function Pagination({ page, pageSize, total, onChange }) {
+  if (!total) return null
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const from = total ? (page - 1) * pageSize + 1 : 0
   const to = Math.min(page * pageSize, total)

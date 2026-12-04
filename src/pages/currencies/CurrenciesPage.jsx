@@ -17,6 +17,7 @@ import { useCurrenciesStore } from "@/store/currencies.store"
 import { toast } from "@/store/toast.store"
 import { formatMoney, formatNumber } from "@/utils/format"
 import { cn } from "@/utils/cn"
+import { useIsMobile } from "@/hooks/useMediaQuery"
 
 const TICK_MS = 5000
 const fmtRate = (v) => v.toLocaleString("en-US", { minimumFractionDigits: v > 10 ? 3 : 4, maximumFractionDigits: v > 10 ? 3 : 5 })
@@ -63,6 +64,7 @@ function CurrencyList() {
   const currencies = useCurrenciesStore((s) => s.currencies)
   const setCap = useCurrenciesStore((s) => s.setCap)
   const [confirm, setConfirm] = useState(null) // { c, cap }
+  const mobile = useIsMobile()
 
   const toggle = (c, cap, on) => {
     // turning OFF hits users who already use it -> confirm. Turning on is instant.
@@ -73,6 +75,42 @@ function CurrencyList() {
 
   return (
     <>
+      {mobile ? (
+        // mobile: one card per currency - feature switches as rows
+        <div className="dt-mobile flex flex-col gap-2.5">
+          {currencies.map((c) => {
+            const live = Object.values(c.caps).some(Boolean)
+            return (
+              <div key={c.code} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3.5">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-subtle text-caption font-semibold">{c.symbol.length <= 2 ? c.symbol : c.code.slice(0, 2)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body-strong">{c.code}</span>
+                    <span className="block truncate text-caption text-muted">{c.name} · {c.type}</span>
+                  </span>
+                  <StatusBadge status={live ? "Active" : "Disabled"} tone={live ? "success" : "neutral"} />
+                </div>
+                <div className="flex items-center justify-between gap-3 text-caption">
+                  <span className="flex flex-wrap gap-1">
+                    {c.networks.map((n) => <span key={n} className="rounded-sm bg-subtle px-1.5 py-0.5 text-secondary">{n}</span>)}
+                  </span>
+                  <span className="shrink-0 text-muted"><span className="font-medium text-ink tabular">{formatNumber(c.wallets)}</span> wallets</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {CAPABILITIES.map((cap) => (
+                    <div key={cap.key} className="flex items-center justify-between gap-2 rounded-sm bg-subtle/70 py-2 pr-2 pl-3 whitespace-nowrap last:odd:col-span-2">
+                      <span className="text-body">{cap.label}</span>
+                      <Switch checked={c.caps[cap.key]} label={`${c.code} ${cap.label}`}
+                        disabled={cap.key !== "hold" && !c.caps.hold}
+                        onChange={(on) => toggle(c, cap, on)} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-body">
           <thead>
@@ -120,6 +158,7 @@ function CurrencyList() {
           </tbody>
         </table>
       </div>
+      )}
 
       {confirm && (
         <ConfirmModal
@@ -175,6 +214,39 @@ function Rates() {
   const [edit, setEdit] = useState(null)
   const [, force] = useState(0)
   useEffect(() => { const t = setInterval(() => force((x) => x + 1), 1000); return () => clearInterval(t) }, [])
+  const mobile = useIsMobile()
+
+  if (mobile)
+    return (
+      <>
+        <div className="dt-mobile flex flex-col gap-2.5">
+          {rates.map((r) => {
+            const up = r.mid > r.prev
+            const down = r.mid < r.prev
+            return (
+              <div key={r.pair} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block text-body-strong">{r.pair}</span>
+                    <span className="block text-caption text-muted">{r.source} · {secsAgo(r.updatedAt)}s ago</span>
+                  </span>
+                  <span className={cn("inline-flex items-center gap-1 text-body-strong tabular", up && "text-success-text", down && "text-danger-text")}>
+                    {up && <ArrowUp className="size-3.5" />}{down && <ArrowDown className="size-3.5" />}{fmtRate(r.mid)}
+                  </span>
+                </div>
+                <dl className="grid grid-cols-3 gap-2 rounded-sm bg-subtle/60 p-3 text-caption">
+                  <div><dt className="text-muted">Markup</dt><dd className="text-body tabular">{r.markup}%</dd></div>
+                  <div><dt className="text-muted">User rate</dt><dd className="text-body tabular">{fmtRate(r.mid * (1 - r.markup / 100))}</dd></div>
+                  <div className="text-right"><dt className="text-muted">Swaps 24h</dt><dd className="text-body tabular">{formatMoney(r.swaps24h)}</dd></div>
+                </dl>
+                <Button variant="secondary" size="sm" icon={Pencil} className="w-full justify-center" onClick={() => setEdit(r)}>Edit markup</Button>
+              </div>
+            )
+          })}
+        </div>
+        {edit && <MarkupModal rate={edit} onClose={() => setEdit(null)} />}
+      </>
+    )
 
   return (
     <>
@@ -188,7 +260,7 @@ function Rates() {
               <th className="px-3 text-right font-medium">User rate</th>
               <th className="px-3 text-right font-medium">Swaps (24h)</th>
               <th className="px-3 font-medium">Source</th>
-              <th className="w-24 px-card" />
+              <th className="w-24 px-card text-right font-medium">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -242,7 +314,7 @@ export default function CurrenciesPage() {
     <>
       <PageHeader title="Currencies" actions={<Button icon={Plus} onClick={() => setAdding(true)}>Add currency</Button>} />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Live currencies" value={formatNumber(live.length)} icon={Coins} tone="brand"
           meta={<><span className="font-medium text-ink">{live.filter((c) => c.type === "Crypto").length}</span> crypto · <span className="font-medium text-ink">{live.filter((c) => c.type === "Fiat").length}</span> fiat</>} />
         <StatCard label="Swap volume (24h)" value={formatMoney(swaps)} icon={Repeat} tone="info" meta={`${rates.length} currency pairs`} />

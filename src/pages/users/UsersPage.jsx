@@ -17,6 +17,7 @@ import UserActionModal, { actionsFor } from "@/components/users/UserActionModal"
 import { useUsersStore } from "@/store/users.store"
 import { useNavigate } from "react-router-dom"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 10
 
@@ -123,16 +124,16 @@ export default function UsersPage() {
     <>
       <PageHeader
         title="Users"
-        subtitle="Manage customer accounts, KYC status and wallet balances."
+        subtitle="Manage accounts, KYC and balances"
         actions={
           <>
-            <Button variant="secondary" icon={Download}>Export</Button>
+            <Button variant="secondary" icon={Download} className="max-md:hidden">Export</Button>
             <Button icon={UserPlus}>Add user</Button>
           </>
         }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Total users" value={formatNumber(users.length)} icon={Users} tone="info"
           meta={<><span className="font-medium text-ink">+6</span> joined in the last 10 days</>} />
         <StatCard label="Active accounts" value={formatNumber(STATUS_OPTIONS[1].count)} icon={UserCheck} tone="success"
@@ -144,7 +145,7 @@ export default function UsersPage() {
       </div>
 
       <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
           <Input
             icon={Search}
             placeholder="Search name, email or user ID"
@@ -157,7 +158,9 @@ export default function UsersPage() {
           <DateRangeFilter label="Joined date" value={joined} onChange={set(setJoined)} />
           {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
           <span className="ml-auto text-caption text-muted tabular">{filtered.length} results</span>
-        </div>
+          {/* mobile: Export moves here as an icon button next to the filter button */}
+          <Button variant="secondary" icon={Download} className="md:hidden">Export</Button>
+        </FilterBar>
 
         <DataTable
           columns={columns}

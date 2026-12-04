@@ -62,7 +62,6 @@ function SignIn({ onNext, onForgot }) {
     if (!form.email.trim()) err.email = "Email is required"
     else if (!EMAIL_RE.test(form.email.trim())) err.email = "Enter a valid email address"
     if (!form.password) err.password = "Password is required"
-    else if (form.password.length < 8) err.password = "Password must be at least 8 characters"
     setErrors(err)
     if (Object.keys(err).length) return
     setLoading(true)
@@ -192,7 +191,31 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-dvh bg-page lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="flex min-h-dvh flex-col bg-page lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* Mobile / tablet brand header - form sheet slides over its bottom edge */}
+      <div className="relative overflow-hidden bg-linear-to-br from-brand to-brand-dark px-5 pt-4 pb-10 text-white sm:px-8 lg:hidden">
+        <div aria-hidden="true" className="absolute top-1/2 left-1/2 size-72 -translate-x-1/2 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative flex items-center justify-between">
+          <Logo variant="white" />
+          <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
+        </div>
+        <p className="relative mt-4 text-overline uppercase text-gold">Admin Control Center</p>
+        <p className="relative mt-1.5 max-w-xs text-h2 font-semibold leading-snug">Manage users, money and services in one place.</p>
+        <div aria-hidden="true" className="pointer-events-none relative mx-auto mt-4 w-[72%] max-w-[300px] select-none">
+          <div className="relative aspect-[1000/480]">
+            {HERO_CARDS.map((c) => (
+              <img
+                key={c.src}
+                src={`/assets/images/cards/${c.src}`}
+                alt=""
+                draggable={false}
+                className={`absolute rounded-[8px] shadow-[0_16px_32px_-10px_rgba(0,0,0,0.55)] ${c.cls}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Brand panel - same red gradient as the app onboarding */}
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-brand to-brand-dark p-12 text-white lg:flex">
         <Logo variant="white" size="lg" className="relative" />
@@ -242,20 +265,19 @@ Manage users, money and services in one place.</p>
       </aside>
 
       {/* Form side */}
-      <main className="relative flex min-h-dvh items-center justify-center px-page-sm py-20 sm:px-page">
-        <ThemeToggle className="absolute top-4 right-4 sm:top-6 sm:right-6" />
-        <div className="flex w-full max-w-md flex-col gap-6">
-            <div className="lg:hidden"><Logo size="lg" /></div>
-            <div className="rounded-card border border-line bg-surface p-6 sm:p-8">
+      <main className="relative z-10 -mt-6 flex flex-1 flex-col rounded-t-[24px] bg-surface lg:mt-0 lg:min-h-dvh lg:items-center lg:justify-center lg:rounded-none lg:bg-page lg:px-page lg:py-20">
+        <ThemeToggle className="absolute top-6 right-6 hidden lg:flex" />
+        <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-6 pb-5 sm:px-8 lg:p-0">
+            <div className="lg:rounded-card lg:border lg:border-line lg:bg-surface lg:p-8">
               {step === "signin" && <SignIn onNext={(p) => { setPending(p); setStep("verify") }} onForgot={() => setStep("forgot")} />}
               {step === "verify" && <Verify email={pending?.email} onBack={() => setStep("signin")} onDone={finish} />}
               {step === "forgot" && <Forgot onBack={() => setStep("signin")} />}
             </div>
-            <p className="flex items-center justify-center gap-1.5 text-center text-caption text-muted">
-              <Lock className="size-3.5" /> Authorised personnel only. All activity is monitored and logged.
+            <p className="flex items-center justify-center gap-1 text-center text-[10px] whitespace-nowrap text-muted min-[400px]:text-caption">
+              <Lock className="size-3 shrink-0" /> Authorised personnel only. All activity is monitored and logged.
             </p>
         </div>
-        <footer className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-line px-page py-4 text-caption text-muted">
+        <footer className="mt-auto flex lg:absolute lg:inset-x-0 lg:bottom-0 flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-line px-page py-4 text-caption text-muted">
           {LEGAL_LINKS.map((l) => <Link key={l.to} to={l.to} className="hover:text-ink">{l.label}</Link>)}
           <span>v1.0.0</span>
         </footer>

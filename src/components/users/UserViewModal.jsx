@@ -22,11 +22,9 @@ export default function UserViewModal({ user, onClose, onAction, onOpenProfile }
       badges={<><StatusBadge status={user.status} /><StatusBadge status={user.kyc === "Not started" ? "KYC not started" : `KYC ${user.kyc}`} tone={toneOf(user.kyc)} /></>}
       subtitle={`${user.email} · ${user.id}`}
       footerStart={
-        acts.block === "block" ? (
-          <Button variant="danger-soft" icon={Ban} onClick={() => onAction("block")}>Block user</Button>
-        ) : (
-          <Button variant="success-soft" icon={UserCheck} onClick={() => onAction("unblock")}>Unblock user</Button>
-        )
+        <button type="button" onClick={onOpenProfile} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line">
+          <ExternalLink className="size-4" /> Open full profile
+        </button>
       }
       footer={
         <>
@@ -36,7 +34,11 @@ export default function UserViewModal({ user, onClose, onAction, onOpenProfile }
           {acts.freeze === "unfreeze" && (
             <Button variant="success-soft" icon={Sun} onClick={() => onAction("unfreeze")}>Unfreeze wallet</Button>
           )}
-          <Button icon={ExternalLink} onClick={onOpenProfile}>Open full profile</Button>
+          {acts.block === "block" ? (
+          <Button variant="danger-soft" icon={Ban} onClick={() => onAction("block")}>Block user</Button>
+        ) : (
+          <Button variant="success-soft" icon={UserCheck} onClick={() => onAction("unblock")}>Unblock user</Button>
+        )}
         </>
       }
     >

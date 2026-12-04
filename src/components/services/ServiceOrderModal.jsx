@@ -71,9 +71,9 @@ export default function ServiceOrderModal({ order: o, title, subtitle, details, 
         avatar={o.userName}
         title={title}
         badges={<><StatusBadge status={o.status} /></>}
-        subtitle={`${o.id} · ${o.userName} · ${formatDate(o.createdAt)}`}
+        subtitle={`${o.userName} · ${o.id} · ${formatDate(o.createdAt)}`}
         nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
-        footerStart={<Link to={`/users/${o.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink"><ExternalLink className="size-4" /> View user</Link>}
+        footerStart={<Link to={`/users/${o.userId}`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line"><ExternalLink className="size-4" /> View user</Link>}
         footer={
           <>
             {o.status === "Pending" && <Button variant="secondary" icon={RefreshCw} loading={checking} onClick={retry}>Check status</Button>}

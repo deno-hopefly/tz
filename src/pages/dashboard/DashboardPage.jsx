@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { ArrowLeftRight, DollarSign, Users, Wallet } from "lucide-react"
+import { ArrowLeftRight, ArrowUpRight, ChevronRight, CreditCard, DollarSign, Headphones, ShieldCheck, Smartphone, Users, Wallet } from "lucide-react"
 import PageHeader from "@/components/ui/PageHeader"
 import StatCard from "@/components/ui/StatCard"
 import Card from "@/components/ui/Card"
@@ -11,20 +11,24 @@ import DataTable from "@/components/ui/DataTable"
 import StatusBadge from "@/components/ui/StatusBadge"
 import ListRow from "@/components/ui/ListRow"
 import { CHART, ChartTooltip, axisProps } from "@/components/ui/charts"
-import { ATTENTION, RECENT_TRANSACTIONS, SERVICE_MIX, VOLUME } from "@/data/mock"
+import TransactionModal from "@/components/transactions/TransactionModal"
+import { TxnAmount, TxnType } from "@/components/transactions/txnUi"
+import { useTransactionsStore } from "@/store/transactions.store"
+import { useIsMobile } from "@/hooks/useMediaQuery"
+import { ATTENTION, SERVICE_MIX, VOLUME } from "@/data/mock"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
 import { cn } from "@/utils/cn"
 
-const RANGE_OPTIONS = [
-  { value: "7", label: "Last 7 days" },
-  { value: "14", label: "Last 14 days" },
-  { value: "30", label: "Last 30 days" },
-]
 const METRIC_OPTIONS = [
   { value: "volume", label: "Volume (USD)" },
   { value: "count", label: "Transactions" },
 ]
-const TONE_DOT = { warning: "bg-warning", info: "bg-info", danger: "bg-danger" }
+const TONE_ICON = {
+  warning: "bg-warning-bg text-warning-text",
+  info: "bg-info-bg text-info-text",
+  danger: "bg-danger-bg text-danger-text",
+}
+const ATTENTION_ICON = { "/kyc": ShieldCheck, "/withdrawals": ArrowUpRight, "/support": Headphones, "/recharge": Smartphone, "/cards": CreditCard }
 
 const compactUsd = (v) => (v >= 1000 ? `$${v / 1000}k` : `$${v}`)
 
@@ -62,48 +66,58 @@ function VolumeChart({ data, metric }) {
 }
 
 const TXN_COLUMNS = [
+  { key: "type", header: "Transaction", render: (r) => <TxnType txn={r} /> },
+  { key: "user", header: "User", render: (r) => <span className="text-body-strong">{r.userName}</span> },
   { key: "id", header: "Transaction ID", render: (r) => <span className="font-mono text-caption text-secondary">{r.id}</span> },
-  { key: "user", header: "User", render: (r) => <span className="text-body-strong">{r.user}</span> },
-  { key: "type", header: "Type" },
   { key: "date", header: "Date", render: (r) => <span className="text-secondary">{formatDate(r.date)}</span> },
   { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
-  {
-    key: "amount", header: "Amount", align: "right",
-    render: (r) => (
-      <span className={cn("text-body-strong", r.amount > 0 && "text-success-text")}>
-        {r.amount > 0 ? "+" : "−"}{formatMoney(Math.abs(r.amount), r.currency)}
-      </span>
-    ),
-  },
+  { key: "amount", header: "Amount", align: "right", render: (r) => <TxnAmount txn={r} /> },
 ]
+
+/** Mobile: each transaction is its own card - tap opens the details sheet. */
+function TxnCards({ rows, onOpen }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      {rows.map((t) => (
+        <button key={t.id} type="button" onClick={() => onOpen(t.id)}
+          className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-left active:bg-subtle">
+          <span className="min-w-0 flex-1"><TxnType txn={{ ...t, description: `${t.userName} · ${formatDate(t.date)}` }} /></span>
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <TxnAmount txn={t} />
+            <StatusBadge status={t.status} />
+          </span>
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate()
-  const [range, setRange] = useState("30")
+  const range = "30" // chart always shows the last 30 days
   const [metric, setMetric] = useState("volume")
   const data = VOLUME.slice(-Number(range))
   const total = data.reduce((s, d) => s + d[metric], 0)
+  const mobile = useIsMobile()
+  const [openTxn, setOpenTxn] = useState(null)
+  const allTxns = useTransactionsStore((s) => s.transactions)
+  const recent = [...allTxns].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6)
 
   return (
     <>
       <PageHeader
         title="Dashboard"
         subtitle="Overview of platform activity"
-        actions={
-          <>
-            <Select value={range} onChange={setRange} options={RANGE_OPTIONS} />
-          </>
-        }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total users" value="12,480" trend={8.2} icon={Users} tone="info"
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
+        <StatCard label="Total users" value="12,480" icon={Users} tone="info"
           meta={<><span className="font-medium text-ink">+1,024</span> new users this month</>} />
-        <StatCard label="Wallet balance (AUM)" value="$2.41M" trend={4.6} icon={Wallet} tone="brand"
+        <StatCard label="Wallet balance (AUM)" value="$2.41M" icon={Wallet} tone="brand"
           meta={<>Held across <span className="font-medium text-ink">6</span> currencies</>} />
-        <StatCard label="Today's volume" value="$98,240" trend={13.9} icon={ArrowLeftRight} tone="success"
+        <StatCard label="Today's volume" value="$98,240" icon={ArrowLeftRight} tone="success"
           meta={<><span className="font-medium text-ink">1,248</span> transactions today</>} />
-        <StatCard label="Revenue (MTD)" value="$31,120" trend={-2.1} icon={DollarSign} tone="warning"
+        <StatCard label="Revenue (MTD)" value="$31,120" icon={DollarSign} tone="warning"
           meta={<>Fees, FX markup & commission</>} />
       </div>
 
@@ -122,7 +136,7 @@ export default function DashboardPage() {
             <ListRow
               key={a.label}
               to={a.to}
-              leading={<span className={cn("size-2 rounded-pill", TONE_DOT[a.tone])} />}
+              leading={(() => { const I = ATTENTION_ICON[a.to] || ChevronRight; return <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-sm", TONE_ICON[a.tone])}><I className="size-4" strokeWidth={1.75} /></span> })()}
               title={a.label}
               value={a.count}
             />
@@ -131,14 +145,24 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-section xl:grid-cols-3">
-        <Card
-          title="Recent transactions"
-          action={<Button variant="ghost" size="sm" onClick={() => navigate("/transactions")}>View all</Button>}
-          className="xl:col-span-2"
-          flush
-        >
-          <DataTable columns={TXN_COLUMNS} rows={RECENT_TRANSACTIONS} />
-        </Card>
+        {mobile ? (
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2>Recent transactions</h2>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/transactions")}>View all</Button>
+            </div>
+            <TxnCards rows={recent} onOpen={setOpenTxn} />
+          </section>
+        ) : (
+          <Card
+            title="Recent transactions"
+            action={<Button variant="ghost" size="sm" onClick={() => navigate("/transactions")}>View all</Button>}
+            className="xl:col-span-2"
+            flush
+          >
+            <DataTable columns={TXN_COLUMNS} rows={recent} onRowClick={(t) => setOpenTxn(t.id)} />
+          </Card>
+        )}
 
         <Card title="Volume by service" subtitle="Share of this month's volume">
           <div className="flex flex-col gap-stack">
@@ -156,6 +180,7 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
+      {openTxn && <TransactionModal txnId={openTxn} onClose={() => setOpenTxn(null)} />}
     </>
   )
 }

@@ -25,7 +25,7 @@ const SECTIONS = [
 
 /** One setting: label + hint on the left, control on the right. */
 const Row = ({ label, hint, children, stack }) => (
-  <div className={cn("flex gap-4 border-b border-line px-card py-4 last:border-0", stack ? "flex-col" : "flex-col sm:flex-row sm:items-center")}>
+  <div className={cn("flex gap-4 border-b border-line px-card py-4 last:border-0 max-md:px-4", stack ? "flex-col" : "flex-col sm:flex-row sm:items-center")}>
     <div className="min-w-0 flex-1">
       <p className="text-body-strong">{label}</p>
       {hint && <p className="text-caption text-muted">{hint}</p>}
@@ -35,7 +35,7 @@ const Row = ({ label, hint, children, stack }) => (
 )
 const Group = ({ title, children }) => (
   <div className="flex flex-col">
-    <p className="border-b border-line bg-subtle px-card py-2 text-overline uppercase text-muted">{title}</p>
+    <p className="border-b border-line bg-subtle px-card py-2 max-md:px-4 text-overline uppercase text-muted">{title}</p>
     {children}
   </div>
 )
@@ -207,15 +207,16 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Settings" />
 
-      <Card flush>
-        <div className="flex flex-col lg:flex-row">
-          <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 lg:w-60 lg:flex-col lg:border-r lg:border-b-0">
+      <Card flush className="max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:overflow-visible">
+        <div className="flex flex-col max-md:gap-3 lg:flex-row">
+          <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 max-md:-mx-page max-md:gap-2 max-md:border-0 max-md:px-page max-md:py-0 lg:w-60 lg:flex-col lg:border-r lg:border-b-0">
             {SECTIONS.map((s) => {
               const Icon = s.icon
               return (
                 <button key={s.key} onClick={() => go(s.key)}
                   className={cn("flex h-control shrink-0 items-center gap-3 rounded-sm px-3 text-body transition-colors",
-                    s.key === section ? "bg-subtle font-medium text-ink" : "text-secondary hover:bg-subtle hover:text-ink")}>
+                    "max-md:h-9 max-md:gap-2 max-md:rounded-pill max-md:border max-md:px-3.5",
+                    s.key === section ? "bg-subtle font-medium text-ink max-md:border-brand max-md:bg-brand max-md:text-white" : "text-secondary hover:bg-subtle hover:text-ink max-md:border-line-strong max-md:bg-surface")}>
                   <Icon className="size-4" strokeWidth={1.75} /> {s.label}
                   {s.key === "maintenance" && settings.maintenance.enabled && <span className="ml-auto size-2 rounded-pill bg-danger" />}
                 </button>
@@ -223,8 +224,8 @@ export default function SettingsPage() {
             })}
           </nav>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-3 border-b border-line px-card py-4">
+          <div className="min-w-0 flex-1 max-md:overflow-hidden max-md:rounded-card max-md:border max-md:border-line max-md:bg-surface">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-card py-4 max-md:hidden">
               <h3>{meta.label}</h3>
               {upd && <span className="text-caption text-muted">Last saved by {upd.by} · {formatDate(upd.at)}</span>}
             </div>

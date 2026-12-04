@@ -27,7 +27,7 @@ export default function OverviewTab({ user, detail, goTo }) {
 
   return (
     <>
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Wallet balance" value={formatMoney(user.balance)} icon={Wallet} tone="brand"
           meta={<>Across <span className="font-medium text-ink">{user.wallets.length}</span> currencies</>} />
         <StatCard label="Total spent" value={formatMoney(detail.stats.totalSpent)} icon={ShoppingBag} tone="info"

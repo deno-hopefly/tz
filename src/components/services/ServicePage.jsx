@@ -22,9 +22,9 @@ export default function ServicePage({ title, useStore, stats, ordersLabel = "Ord
   return (
     <>
       <PageHeader title={title}
-        actions={<Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${orders.length} ${ordersLabel.toLowerCase()} · CSV`)}>Export</Button>} />
+        actions={<Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${orders.length} ${ordersLabel.toLowerCase()} · CSV`)}>Export</Button>} />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         {stats.map((s) => <StatCard key={s.label} {...s} />)}
       </div>
 

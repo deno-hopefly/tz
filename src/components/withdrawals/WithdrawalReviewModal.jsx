@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { AlertTriangle, Bitcoin, CheckCircle2, CircleCheck, Clock, ExternalLink, Info, Landmark, Send, XCircle } from "lucide-react"
+import { AlertTriangle, Bitcoin, CheckCircle2, CircleCheck, Clock, CreditCard, ExternalLink, Info, Landmark, Send, User, XCircle } from "lucide-react"
 import Modal, { ModalSection, ModalStats } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import StatusBadge from "@/components/ui/StatusBadge"
@@ -106,12 +106,12 @@ export default function WithdrawalReviewModal({ id, queue, onNavigate, onClose }
         onClose={onClose}
         size="lg"
         avatar={w.userName}
-        title={formatMoney(w.amount, w.currency)}
+        title="Withdrawal details"
         badges={<StatusBadge status={w.status} />}
-        subtitle={`${w.id} · ${w.userName} · ${formatDate(w.requestedAt)}`}
+        subtitle={`${w.userName} · ${w.id} · ${formatDate(w.requestedAt)}`}
         nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
-          <Link to={`/users/${w.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
+          <Link to={`/users/${w.userId}`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line">
             <ExternalLink className="size-4" /> View user
           </Link>
         }
@@ -119,7 +119,7 @@ export default function WithdrawalReviewModal({ id, queue, onNavigate, onClose }
           canDecide ? (
             <>
               <Button variant="danger-soft" icon={XCircle} onClick={() => setConfirm("reject")}>Reject</Button>
-              <Button icon={CheckCircle2} disabled={blockedByMakerChecker} onClick={() => setConfirm("approve")}>
+              <Button variant="success" icon={CheckCircle2} disabled={blockedByMakerChecker} onClick={() => setConfirm("approve")}>
                 {needsTwo && w.approvals.length === 0 ? "Approve (1 of 2)" : "Approve"}
               </Button>
             </>
@@ -191,8 +191,8 @@ export default function WithdrawalReviewModal({ id, queue, onNavigate, onClose }
                     ]
                   : [
                       { label: "Bank", value: w.destination.bank },
-                      { label: "Account holder", value: w.destination.holder },
-                      { label: "Account number", value: w.destination.account, mono: true },
+                      { label: "Account holder", value: w.destination.holder, icon: User },
+                      { label: "Account number", value: w.destination.account, copy: w.destination.account, mono: true, icon: CreditCard },
                       { label: "SWIFT / IFSC", value: w.destination.swift, copy: w.destination.swift, mono: true },
                     ]
               }

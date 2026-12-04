@@ -17,6 +17,7 @@ import { ALERT_STATUSES, OPEN_STATUSES, RISK_RULES, riskLevel } from "@/data/ris
 import { useRiskStore } from "@/store/risk.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 10
 
@@ -105,13 +106,13 @@ export default function RiskAlertsPage() {
         title="Risk alerts"
         actions={
           <>
-            <Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${filtered.length} alerts · CSV`)}>Export</Button>
+            <Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${filtered.length} alerts · CSV`)}>Export</Button>
             <Button icon={FileSearch} disabled={!openList.length} onClick={() => openOne(openList[0], openList)}>Start reviewing</Button>
           </>
         }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Open alerts" value={formatNumber(openList.length)} icon={AlertTriangle} tone="warning"
           meta={<><span className="font-medium text-ink">{openList.filter((a) => a.status === "New").length}</span> not picked up yet</>} />
         <StatCard label="High risk open" value={formatNumber(high.length)} icon={ShieldAlert} tone="danger" meta="Score 70 or more" />
@@ -121,7 +122,7 @@ export default function RiskAlertsPage() {
       </div>
 
       <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
           <Input icon={Search} placeholder="Search alert, user or rule" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
           <Select value={status} onChange={set(setStatus)}
             options={[
@@ -135,7 +136,8 @@ export default function RiskAlertsPage() {
           <DateRangeFilter label="Raised" value={range} onChange={set(setRange)} />
           {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
           <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} results</span>
-        </div>
+          <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${filtered.length} alerts · CSV`)}>Export</Button>
+        </FilterBar>
         <DataTable
           columns={columns}
           rows={rows}

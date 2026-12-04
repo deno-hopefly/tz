@@ -61,7 +61,7 @@ export default function CardIssueModal({ id, queue = [], onNavigate, onClose }) 
         subtitle={`${issue.id} · ${issue.userName} · ${formatDate(issue.createdAt)}`}
         nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
-          <Link to={`/cards/${issue.cardId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
+          <Link to={`/cards/${issue.cardId}`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line">
             <ExternalLink className="size-4" /> Open card
           </Link>
         }

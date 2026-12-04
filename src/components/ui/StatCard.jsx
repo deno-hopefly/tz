@@ -1,15 +1,14 @@
-import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 import { cn } from "@/utils/cn"
 
 /**
  * KPI card - same on Dashboard, Users, Wallets, Cards... pages.
+ * Put them in STAT_GRID: desktop = grid of cards, mobile = swipeable row (snap), nothing truncated.
  *
  *   label    "Total users"
  *   value    "12,480"
- *   icon     lucide icon (top-right box)
+ *   icon     lucide icon (tinted box)
  *   tone     icon box tint: neutral | brand | success | warning | info | danger
- *   trend    number, e.g. 8.2 / -2.1  -> green / red chip (optional)
- *   meta     short fact under the value, e.g. "+1,024 new this month"
+ *   (trend % is not shown)
  */
 const ICON_TONE = {
   neutral: "bg-subtle text-ink",
@@ -20,39 +19,22 @@ const ICON_TONE = {
   danger: "bg-danger-bg text-danger-text",
 }
 
-export default function StatCard({ label, value, icon: Icon, tone = "neutral", trend, meta }) {
-  const up = trend >= 0
+/** Wrapper class for a row of StatCards. */
+export const STAT_GRID =
+  "grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4"
+
+// meta is no longer shown - the card is only icon, label and value.
+// The icon sits in the corner; the value gets the full card width so long amounts are not cut.
+export default function StatCard({ label, value, icon: Icon, tone = "neutral" }) {
   return (
-    <div className="flex flex-col rounded-card border border-line bg-surface">
-      <div className="flex flex-col gap-3 p-card">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-body text-secondary">{label}</span>
-          {Icon && (
-            <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-sm", ICON_TONE[tone])}>
-              <Icon className="size-4" strokeWidth={1.75} />
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-display tabular">{value}</span>
-          {trend !== undefined && (
-            <span
-              className={cn(
-                "inline-flex h-6 items-center gap-0.5 rounded-pill px-2 text-caption font-medium tabular",
-                up ? "bg-success-bg text-success-text" : "bg-danger-bg text-danger-text",
-              )}
-            >
-              {up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
-              {Math.abs(trend)}%
-            </span>
-          )}
-        </div>
-      </div>
-      {meta && (
-        <div className="mt-auto border-t border-line px-card py-3 text-caption text-muted">
-          {meta}
-        </div>
+    <div className="relative flex min-w-0 flex-col justify-between gap-2 rounded-card border border-line bg-surface p-3.5 sm:gap-3 sm:p-card">
+      {Icon && (
+        <span className={cn("absolute top-3 right-3 flex size-8 items-center justify-center rounded-[10px] sm:top-card sm:right-card sm:size-11", ICON_TONE[tone])}>
+          <Icon className="size-4 sm:size-5" strokeWidth={1.75} />
+        </span>
       )}
+      <span className={cn("text-caption leading-snug text-secondary sm:text-body", Icon && "min-h-[30px] pr-10 sm:min-h-0 sm:pr-14")}>{label}</span>
+      <span className="text-h3 break-all tabular min-[400px]:text-h2 sm:text-display">{value}</span>
     </div>
   )
 }

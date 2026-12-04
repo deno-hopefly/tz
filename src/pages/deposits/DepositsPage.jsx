@@ -16,6 +16,7 @@ import DepositModal from "@/components/deposits/DepositModal"
 import { useDepositsStore } from "@/store/deposits.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 10
 const STATUSES = ["Needs review", "Confirming", "Completed", "Failed", "Expired", "Returned"]
@@ -102,16 +103,16 @@ export default function DepositsPage() {
     <>
       <PageHeader
         title="Deposits"
-        subtitle="Money coming into TizoPay. Crypto and card deposits credit automatically; unmatched bank transfers need review."
+        subtitle="Money coming into TizoPay"
         actions={
           <>
-            <Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${filtered.length} deposits · CSV`)}>Export</Button>
+            <Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${filtered.length} deposits · CSV`)}>Export</Button>
             <Button icon={FileSearch} disabled={!review.length} onClick={() => openOne(review[0], review)}>Review unmatched</Button>
           </>
         }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Needs review" value={formatNumber(review.length)} icon={AlertTriangle} tone="warning"
           meta={<><span className="font-medium text-ink">{formatMoney(sum(review))}</span> not credited yet</>} />
         <StatCard label="Confirming" value={formatNumber(confirming.length)} icon={Loader} tone="info"
@@ -123,7 +124,7 @@ export default function DepositsPage() {
       </div>
 
       <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
           <Input icon={Search} placeholder="Search ID, user, reference or tx hash" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-72" />
           <Select value={status} onChange={set(setStatus)}
             options={[{ value: "all", label: "All status", count: deposits.length }, ...STATUSES.map((s) => ({ value: s, label: s, count: by(s).length }))]} />
@@ -137,7 +138,8 @@ export default function DepositsPage() {
           <DateRangeFilter label="Received" value={range} onChange={set(setRange)} />
           {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
           <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} results</span>
-        </div>
+          <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${filtered.length} deposits · CSV`)}>Export</Button>
+        </FilterBar>
 
         <DataTable
           columns={columns}

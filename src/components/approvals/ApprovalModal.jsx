@@ -73,7 +73,7 @@ export default function ApprovalModal({ id, queue = [], onNavigate, onClose }) {
           pending && !own ? (
             <>
               <Button variant="danger-soft" icon={XCircle} onClick={() => setConfirm("reject")}>Reject</Button>
-              <Button icon={CheckCircle2} onClick={() => setConfirm("approve")}>Approve</Button>
+              <Button variant="success" icon={CheckCircle2} onClick={() => setConfirm("approve")}>Approve</Button>
             </>
           ) : (
             <Button variant="secondary" onClick={onClose}>Close</Button>

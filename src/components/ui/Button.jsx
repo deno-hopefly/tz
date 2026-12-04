@@ -7,20 +7,22 @@ import { cn } from "@/utils/cn"
  *   secondary    neutral outline
  *   ghost        low emphasis (table actions, "Clear")
  *   danger       solid red   - confirm destructive (Block, Reject, Terminate)
- *   danger-soft  tinted red  - open a destructive flow (Block user)
+ *   danger-soft  outline, red text  - open a destructive flow (Block user)
+ *   success      solid green - approve / confirm a positive decision
  *   info         solid blue  - confirm restrictive (Freeze)
- *   info-soft    tinted blue - open a restrictive flow (Freeze wallet)
- *   success-soft tinted green - undo a restriction (Unfreeze, Unblock)
+ *   info-soft    outline, blue icon - open a restrictive flow (Freeze wallet)
+ *   success-soft outline, green text - undo a restriction (Unfreeze, Unblock)
  */
 const VARIANTS = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
   secondary: "border border-line-strong bg-surface text-ink hover:bg-subtle",
   ghost: "text-secondary hover:bg-subtle hover:text-ink",
   danger: "bg-danger text-white hover:bg-brand-dark",
-  "danger-soft": "bg-danger-bg text-danger-text hover:bg-danger hover:text-white",
+  "danger-soft": "border border-line-strong bg-surface text-danger-text hover:border-danger-text/40 hover:bg-danger-bg",
+  success: "bg-[#109a4a] text-white hover:bg-[#0c7f3d]",
   info: "bg-info text-white hover:bg-info-text",
-  "info-soft": "bg-info-bg text-info-text hover:bg-info hover:text-white",
-  "success-soft": "bg-success-bg text-success-text hover:bg-success hover:text-white",
+  "info-soft": "border border-line-strong bg-surface text-ink hover:bg-info-bg [&_svg]:text-info-text",
+  "success-soft": "border border-line-strong bg-surface text-success-text hover:border-success-text/40 hover:bg-success-bg",
 }
 const SIZES = {
   md: "h-control rounded-pill px-5",

@@ -18,6 +18,7 @@ import { useAuthStore } from "@/store/auth.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatNumber } from "@/utils/format"
 import { cn } from "@/utils/cn"
+import { useIsMobile } from "@/hooks/useMediaQuery"
 
 const DOT = { Operational: "bg-success", Degraded: "bg-warning", Down: "bg-danger", "Not connected": "bg-muted" }
 const ago = (iso) => {
@@ -131,14 +132,14 @@ function Services() {
   const integrations = useIntegrationsStore((s) => s.integrations)
   const [open, setOpen] = useState(null)
   return (
-    <div className="flex flex-col gap-section p-card">
+    <div className="dt-mobile flex flex-col gap-section p-card max-md:gap-5 max-md:px-0 max-md:pt-4 max-md:pb-0">
       {INTEGRATION_GROUPS.map((g) => (
         <div key={g} className="flex flex-col gap-3">
           <p className="text-overline uppercase text-muted">{g}</p>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {integrations.filter((i) => i.group === g).map((i) => (
               <button key={i.id} onClick={() => setOpen(i.id)}
-                className={cn("flex items-start gap-3 rounded-card border p-4 text-left transition-colors hover:bg-subtle",
+                className={cn("flex items-start gap-3 rounded-card border bg-surface p-4 text-left transition-colors hover:bg-subtle",
                   i.status === "Down" ? "border-danger" : i.status === "Degraded" ? "border-warning" : "border-line")}>
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-subtle text-body-strong">{i.name[0]}</span>
                 <span className="min-w-0 flex-1">
@@ -174,6 +175,34 @@ function Webhooks() {
     updateWebhook(w.id, { failed: w.failed - ok, delivered24h: w.delivered24h + ok, success: Math.min(100, +(w.success + 7.5).toFixed(1)) })
     toast.success("Replayed", `${ok} of ${w.failed} events delivered`)
   }
+  const mobile = useIsMobile()
+  if (mobile)
+    return (
+      <div className="dt-mobile flex flex-col gap-2.5 pt-4">
+        {webhooks.map((w) => (
+          <div key={w.id} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3.5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-subtle text-secondary"><Webhook className="size-5" strokeWidth={1.75} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body-strong">{w.source}</span>
+                <span className="flex min-w-0 items-center gap-1 font-mono text-caption text-muted"><span className="truncate">{w.url}</span> <CopyButton value={w.url} /></span>
+              </span>
+              <span className={cn("shrink-0 text-right", w.success < 95 ? "text-danger-text" : "text-success-text")}>
+                <span className="block text-body-strong tabular">{w.success}%</span>
+                <span className="block text-caption text-muted">success</span>
+              </span>
+            </div>
+            <span className="flex flex-wrap gap-1">{w.events.map((e) => <span key={e} className="rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-caption text-secondary">{e}</span>)}</span>
+            <dl className="grid grid-cols-3 gap-2 rounded-sm bg-subtle/60 p-3 text-body">
+              <div><dt className="text-caption text-muted">Delivered</dt><dd className="tabular">{formatNumber(w.delivered24h)}</dd></div>
+              <div><dt className="text-caption text-muted">Failed</dt><dd className={cn("tabular", w.failed > 0 && "text-danger-text")}>{w.failed}</dd></div>
+              <div><dt className="text-caption text-muted">Last event</dt><dd className="whitespace-nowrap">{ago(w.lastAt)}</dd></div>
+            </dl>
+            {w.failed > 0 && <Button variant="secondary" icon={RotateCw} className="w-full justify-center" loading={busy === w.id} onClick={() => retry(w)}>Replay failed</Button>}
+          </div>
+        ))}
+      </div>
+    )
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-body">
@@ -184,7 +213,7 @@ function Webhooks() {
             <th className="px-3 text-right font-medium">Delivered (24h)</th>
             <th className="px-3 text-right font-medium">Success</th>
             <th className="px-3 font-medium">Last event</th>
-            <th className="px-card" />
+            <th className="px-card text-right font-medium">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -266,17 +295,17 @@ function ApiKeys() {
   const [revoke, setRevoke] = useState(null)
   return (
     <>
-      <div className="flex items-center gap-3 p-card">
-        <span className="text-caption text-muted">Keys let our apps and partners call the TizoPay API.</span>
-        <Button icon={Plus} className="ml-auto" onClick={() => setCreating(true)}>New key</Button>
+      <div className="dt-mobile flex items-center gap-3 p-card max-md:px-0 max-md:pt-4">
+        <span className="min-w-0 text-caption text-muted">Keys let our apps and partners call the TizoPay API.</span>
+        <Button icon={Plus} className="ml-auto shrink-0" onClick={() => setCreating(true)}>New key</Button>
       </div>
-      <div className="divide-y divide-line border-t border-line">
+      <div className="divide-y divide-line border-t border-line max-md:flex max-md:flex-col max-md:gap-2.5 max-md:divide-y-0 max-md:border-0">
         {keys.map((k) => (
-          <div key={k.id} className={cn("flex flex-wrap items-center gap-4 px-card py-3", k.status === "Revoked" && "opacity-60")}>
+          <div key={k.id} className={cn("flex flex-wrap items-center gap-4 px-card py-3 max-md:gap-3 max-md:rounded-card max-md:border max-md:border-line max-md:bg-surface max-md:p-3.5 max-md:[&>button]:w-full max-md:[&>button]:justify-center", k.status === "Revoked" && "opacity-60")}>
             <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-subtle text-secondary"><KeyRound className="size-5" strokeWidth={1.75} /></span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-body-strong">{k.name} <StatusBadge status={k.status} /></span>
-              <span className="block text-caption text-muted"><span className="font-mono">{k.prefix}••••</span> · {k.scopes.join(", ")}</span>
+              <span className="block truncate text-caption text-muted"><span className="font-mono">{k.prefix}••••</span> · {k.scopes.join(", ")}</span>
               <span className="block text-caption text-muted">Created {formatDate(k.createdAt)} by {k.createdBy} · last used {ago(k.lastUsed)}</span>
             </span>
             {k.status === "Active" && <Button variant="danger-soft" size="sm" icon={XCircle} onClick={() => setRevoke(k)}>Revoke</Button>}
@@ -308,7 +337,7 @@ export default function IntegrationsPage() {
   return (
     <>
       <PageHeader title="Integrations" />
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Connected" value={`${connected.length} / ${integrations.length}`} icon={Plug} tone="brand" meta="Third-party services" />
         <StatCard label="Having issues" value={formatNumber(issues.length)} icon={issues.length ? AlertTriangle : CheckCircle2} tone={issues.length ? "danger" : "success"}
           meta={issues.length ? issues.map((i) => i.name).join(", ") : "Everything operational"} />

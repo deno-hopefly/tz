@@ -20,6 +20,7 @@ import { CARD_DESIGNS, ISSUE_CATEGORIES } from "@/data/cards.mock"
 import { useCardsStore } from "@/store/cards.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 10
 const STATUSES = ["Active", "Frozen", "Locked", "Pending activation", "Terminated"]
@@ -62,6 +63,16 @@ function CardsTable() {
   const columns = [
     {
       key: "card", header: "Card",
+      // mobile card: name, then last 4 + owner (design / network are in the details sheet)
+      mobileRender: (r) => (
+        <span className="flex items-center gap-3">
+          <CardFace card={r} size="sm" />
+          <span className="min-w-0">
+            <span className="block">{r.name}</span>
+            <span data-keep className="block truncate text-caption text-muted">•••• {r.last4} · {r.userName}</span>
+          </span>
+        </span>
+      ),
       render: (r) => (
         <span className="flex items-center gap-3">
           <CardFace card={r} size="sm" />
@@ -85,7 +96,7 @@ function CardsTable() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search card, last 4 or user" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
         <Select value={status} onChange={set(setStatus)}
           options={[{ value: "all", label: "All status", count: cards.length }, ...STATUSES.map((s) => ({ value: s, label: s, count: cards.filter((c) => c.status === s).length }))]} />
@@ -94,10 +105,11 @@ function CardsTable() {
         <DateRangeFilter label="Issued" value={range} onChange={set(setRange)} />
         {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
         <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} results</span>
-      </div>
+        <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${cards.length} cards · CSV`)}>Export</Button>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} onRowClick={(r) => navigate(`/cards/${r.id}`)}
         empty={{ icon: CreditCard, title: "No cards found", text: "Try changing the filters." }} />
-      <div className="border-t border-line"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
+      <div className="border-t border-line px-card py-3 empty:hidden max-md:border-0 max-md:px-0 max-md:pt-3"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
     </>
   )
 }
@@ -131,6 +143,7 @@ function IssuesTable() {
   const columns = [
     {
       key: "issue", header: "Issue",
+      mobileRender: (r) => (<span className="min-w-0"><span className="block">{r.category}</span><span data-keep className="block truncate text-caption text-muted">{r.userName} · {r.id}</span></span>),
       render: (r) => (
         <span className="min-w-0">
           <span className="block text-body-strong">{r.category}</span>
@@ -161,7 +174,7 @@ function IssuesTable() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search ID, user or subject" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
         <Select value={status} onChange={set(setStatus)}
           options={[
@@ -173,10 +186,11 @@ function IssuesTable() {
         <Select value={priority} onChange={set(setPriority)} options={[{ value: "all", label: "All priority" }, ...["High", "Medium", "Low"].map((p) => ({ value: p, label: p }))]} />
         {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
         <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} results</span>
-      </div>
+        <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${cards.length} cards · CSV`)}>Export</Button>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} onRowClick={openOne}
         empty={{ icon: CheckCircle2, title: status === "open" ? "All caught up" : "No issues found", text: status === "open" ? "No card issue is waiting." : "Try changing the filters." }} />
-      <div className="border-t border-line"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
+      <div className="border-t border-line px-card py-3 empty:hidden max-md:border-0 max-md:px-0 max-md:pt-3"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
       {open && <CardIssueModal id={open.id} queue={open.queue} onNavigate={(id) => setOpen((o) => ({ ...o, id }))} onClose={() => setOpen(null)} />}
     </>
   )
@@ -198,11 +212,11 @@ export default function CardsPage() {
     <>
       <PageHeader
         title="Virtual cards"
-        subtitle="Cards issued to users, their limits and controls, and issues reported from the app."
-        actions={<Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${cards.length} cards · CSV`)}>Export</Button>}
+        subtitle="Issued cards, limits and reported issues"
+        actions={<Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${cards.length} cards · CSV`)}>Export</Button>}
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Active cards" value={formatNumber(active.length)} icon={CreditCard} tone="brand"
           meta={<><span className="font-medium text-ink">{cards.filter((c) => c.status === "Frozen").length}</span> frozen · <span className="font-medium text-ink">{cards.filter((c) => c.status === "Pending activation").length}</span> pending</>} />
         <StatCard label="Balance on cards" value={formatMoney(live.reduce((s, c) => s + c.balance, 0))} icon={Wallet} tone="success"

@@ -58,7 +58,7 @@ const ChartBox = ({ children }) => (
 )
 
 export default function ReportsPage() {
-  const [period, setPeriod] = useState("30")
+  const period = "30" // reports always cover the last 30 days
   const [metric, setMetric] = useState("volume")
   const [scheduled, setScheduled] = useState(() => Object.fromEntries(REPORTS.map((r) => [r.id, r.schedule])))
   const data = useMemo(() => makeSeries(Number(period)), [period])
@@ -76,13 +76,12 @@ export default function ReportsPage() {
         title="Reports"
         actions={
           <>
-            <Select value={period} onChange={setPeriod} options={PERIODS} />
             <Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `Summary · ${PERIODS.find((p) => p.value === period).label} · PDF`)}>Export</Button>
           </>
         }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Total volume" value={compact(volume)} icon={ArrowLeftRight} tone="brand" meta={<><span className="font-medium text-ink">{formatNumber(total("txns"))}</span> transactions</>} />
         <StatCard label="Revenue" value={formatMoney(total("revenue"))} icon={TrendingUp} tone="success" meta="Fees + commission" />
         <StatCard label="New users" value={formatNumber(signups)} icon={UserPlus} tone="info" meta={<><span className="font-medium text-ink">{Math.round((kyc[3][1] / signups) * 100)}%</span> finished KYC</>} />
@@ -162,18 +161,22 @@ export default function ReportsPage() {
           {REPORTS.map((r) => {
             const Icon = r.icon
             return (
-              <div key={r.id} className="flex flex-wrap items-center gap-4 px-card py-3">
+              <div key={r.id} className="flex items-center gap-3 px-card py-3 max-md:px-4 md:gap-4">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-subtle text-secondary"><Icon className="size-5" strokeWidth={1.75} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-body-strong">{r.name}</span>
                   <span className="block text-caption text-muted">{r.text} · {r.format}</span>
                 </span>
-                <span className="flex items-center gap-2 text-caption text-secondary">
+                <span className="flex shrink-0 items-center gap-2 text-caption text-secondary max-md:hidden">
                   Weekly email
                   <Switch checked={scheduled[r.id]} label={`Schedule ${r.name}`}
                     onChange={(on) => { setScheduled((s) => ({ ...s, [r.id]: on })); toast.success(on ? "Report scheduled" : "Schedule off", r.name) }} />
                 </span>
-                <Button variant="secondary" size="sm" icon={Download}
+                {/* mobile: weekly email switch on its own, download as an icon button on the right */}
+                <Switch checked={scheduled[r.id]} label={`Schedule ${r.name}`} className="md:hidden"
+                  onChange={(on) => { setScheduled((s) => ({ ...s, [r.id]: on })); toast.success(on ? "Report scheduled" : "Schedule off", r.name) }} />
+                <Button variant="secondary" size="sm" icon={Download} title="Download" aria-label="Download"
+                  className="shrink-0 max-md:size-control-sm max-md:justify-center max-md:gap-0 max-md:px-0 max-md:text-[0px]"
                   onClick={() => toast.success("Generating report", `${r.name} · ${PERIODS.find((p) => p.value === period).label} · ${r.format}`)}>
                   Download
                 </Button>

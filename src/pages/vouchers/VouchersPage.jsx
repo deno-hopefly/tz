@@ -22,6 +22,7 @@ import { useVouchersStore } from "@/store/vouchers.store"
 import { useAuthStore } from "@/store/auth.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 12
 const STATUSES = ["Delivered", "Pending", "Failed", "Refunded"]
@@ -36,9 +37,12 @@ function VoucherCode({ o }) {
   if (!o.code) return null
   return (
     <div className="flex flex-col gap-3 rounded-sm border border-line p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="flex-1 font-mono text-h3 tracking-wider">{shown ? o.code : mask(o.code)}</span>
+      <span className="text-caption text-muted">Voucher code</span>
+      <div className="flex items-center gap-2 rounded-sm bg-subtle px-3 py-2.5">
+        <span className="min-w-0 flex-1 font-mono text-body-strong tracking-wider break-all tabular">{shown ? o.code : mask(o.code)}</span>
         {shown && <CopyButton value={o.code} />}
+      </div>
+      <div className="flex gap-2 [&>*]:flex-1 [&>*]:justify-center">
         <Button variant="secondary" size="sm" icon={shown ? EyeOff : Eye}
           onClick={() => { if (!shown) toast.info("Code revealed", `Logged in audit as ${me}`); setShown((v) => !v) }}>
           {shown ? "Hide" : "Reveal"}
@@ -116,7 +120,7 @@ function Orders() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-card">
+      <FilterBar>
         <Input icon={Search} placeholder="Search order, user, brand or email" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
         <Select value={status} onChange={set(setStatus)}
           options={[
@@ -128,9 +132,10 @@ function Orders() {
         <DateRangeFilter label="Date" value={range} onChange={set(setRange)} />
         {hasFilters && <Button variant="ghost" onClick={() => { setQ(""); setStatus("all"); setCategory("all"); setRange(null); setPage(1) }}>Clear filters</Button>}
         <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} orders</span>
-      </div>
+        <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${orders.length} orders · CSV`)}>Export</Button>
+      </FilterBar>
       <DataTable columns={columns} rows={rows} onRowClick={openOne} empty={{ icon: Gift, title: "No orders found", text: "Try changing the filters." }} />
-      <div className="border-t border-line"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
+      <div className="border-t border-line px-card py-3 empty:hidden max-md:border-0 max-md:px-0 max-md:pt-3"><Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} /></div>
 
       {current && (
         <ServiceOrderModal
@@ -177,9 +182,9 @@ export default function VouchersPage() {
   return (
     <>
       <PageHeader title="Vouchers"
-        actions={<Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${orders.length} orders · CSV`)}>Export</Button>} />
+        actions={<Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${orders.length} orders · CSV`)}>Export</Button>} />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Sold today" value={formatMoney(today.reduce((s, o) => s + o.amount, 0))} icon={ShoppingBag} tone="brand"
           meta={<><span className="font-medium text-ink">{today.length}</span> orders</>} />
         <StatCard label="Delivered" value={formatNumber(delivered.length)} icon={CheckCircle2} tone="success"

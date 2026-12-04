@@ -102,7 +102,7 @@ export default function WalletModal({ id, onClose }) {
         title={`${w.userName} · ${w.currency}`}
         badges={<><StatusBadge status={w.status} /></>}
         subtitle={w.id}
-        footerStart={<Link to={`/users/${w.userId}?tab=wallets`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink"><ExternalLink className="size-4" /> View user</Link>}
+        footerStart={<Link to={`/users/${w.userId}?tab=wallets`} className="flex h-control items-center justify-center gap-2 rounded-pill bg-subtle px-5 text-body-strong text-ink transition-colors hover:bg-line"><ExternalLink className="size-4" /> View user</Link>}
         footer={
           <>
             {frozen

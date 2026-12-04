@@ -17,6 +17,7 @@ import { TXN_TYPES } from "@/data/transactions.mock"
 import { useTransactionsStore } from "@/store/transactions.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
+import FilterBar from "@/components/ui/FilterBar"
 
 const PAGE_SIZE = 12
 const STATUSES = ["Completed", "Processing", "Pending", "Failed", "Refunded", "Cancelled"]
@@ -92,15 +93,15 @@ export default function TransactionsPage() {
     <>
       <PageHeader
         title="Transactions"
-        subtitle="Every money movement across wallets, cards, bills, shopping and travel."
+        subtitle="Every money movement across services"
         actions={
-          <Button variant="secondary" icon={Download} onClick={() => toast.success("Export started", `${filtered.length} transactions · CSV will download shortly.`)}>
+          <Button variant="secondary" icon={Download} className="max-md:hidden" onClick={() => toast.success("Export started", `${filtered.length} transactions · CSV will download shortly.`)}>
             Export
           </Button>
         }
       />
 
-      <div className="grid gap-section sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-section xl:grid-cols-4">
         <StatCard label="Money in" value={formatMoney(inflow)} icon={ArrowDownLeft} tone="success"
           meta="Deposits, refunds and cashback" />
         <StatCard label="Money out" value={formatMoney(outflow)} icon={ArrowUpRight} tone="brand"
@@ -112,7 +113,7 @@ export default function TransactionsPage() {
       </div>
 
       <Card flush footer={<Pagination page={page} pageSize={PAGE_SIZE} total={filtered.length} onChange={setPage} />}>
-        <div className="flex flex-wrap items-center gap-3 p-card">
+        <FilterBar>
             <Input icon={Search} placeholder="Search ID, user or ref" value={q} onChange={(e) => set(setQ)(e.target.value)} className="w-full sm:w-64" />
             <Select value={category} onChange={(v) => { set(setCategory)(v); setType("all") }}
               options={[{ value: "all", label: "All services" }, ...CATEGORIES.map((c) => ({ value: c, label: c }))]} />
@@ -126,7 +127,8 @@ export default function TransactionsPage() {
             <DateRangeFilter value={range} onChange={set(setRange)} />
             {hasFilters && <Button variant="ghost" onClick={reset}>Clear filters</Button>}
             <span className="ml-auto text-caption text-muted tabular">{formatNumber(filtered.length)} results</span>
-        </div>
+          <Button variant="secondary" icon={Download} className="md:hidden" onClick={() => toast.success("Export started", `${filtered.length} transactions · CSV will download shortly.`)}>Export</Button>
+        </FilterBar>
 
         <DataTable
           columns={columns}

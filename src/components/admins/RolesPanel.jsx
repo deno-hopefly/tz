@@ -82,19 +82,20 @@ export default function RolesPanel() {
   return (
     <div className="flex flex-col lg:flex-row">
       <div className="flex shrink-0 flex-col border-b border-line lg:w-72 lg:border-r lg:border-b-0">
-        <div className="flex flex-col gap-1 p-3">
+        {/* mobile: roles as a row of chips (scrolls sideways) */}
+        <div className="no-scrollbar flex gap-2 overflow-x-auto p-3 lg:flex-col lg:gap-1 max-lg:px-4">
           {roles.map((r) => (
             <button key={r.id} onClick={() => pick(r.id)}
-              className={cn("flex flex-col gap-0.5 rounded-sm px-3 py-2.5 text-left transition-colors", r.id === role.id ? "bg-subtle" : "hover:bg-subtle")}>
-              <span className="flex items-center gap-2 text-body-strong">
+              className={cn("flex shrink-0 flex-col gap-0.5 rounded-sm px-3 py-2.5 text-left transition-colors max-lg:rounded-pill max-lg:border max-lg:px-3.5 max-lg:py-2", r.id === role.id ? "bg-subtle max-lg:border-ink max-lg:bg-primary max-lg:text-on-primary" : "hover:bg-subtle max-lg:border-line-strong")}>
+              <span className="flex items-center gap-2 text-body-strong whitespace-nowrap max-lg:text-body">
                 {r.name}
-                {r.system && <Lock className="size-3.5 text-muted" />}
+                {r.system && <Lock className="size-3.5 opacity-60" />}
               </span>
-              <span className="text-caption text-muted">{members(r.id)} admins · {ALL_MODULES.filter((m) => r.permissions[m.key]?.length).length} modules</span>
+              <span className="text-caption text-muted max-lg:hidden">{members(r.id)} admins · {ALL_MODULES.filter((m) => r.permissions[m.key]?.length).length} modules</span>
             </button>
           ))}
         </div>
-        <div className="mt-auto border-t border-line p-3">
+        <div className="mt-auto border-t border-line p-3 max-lg:border-0 max-lg:px-4 max-lg:pt-0">
           <Button variant="secondary" icon={Plus} className="w-full" onClick={() => setCreating(true)}>New role</Button>
         </div>
       </div>
@@ -104,6 +105,7 @@ export default function RolesPanel() {
           <div className="min-w-0 flex-1">
             <h3>{role.name}</h3>
             <p className="text-body text-secondary">{role.description}</p>
+            <p className="mt-1 text-caption text-muted lg:hidden">{members(role.id)} admins · {ALL_MODULES.filter((m) => role.permissions[m.key]?.length).length} modules</p>
           </div>
           {!locked && (
             <Button variant="danger-soft" size="sm" icon={Trash2} disabled={members(role.id) > 0}
@@ -123,19 +125,19 @@ export default function RolesPanel() {
           <table className="w-full text-body">
             <thead>
               <tr className="h-row-head border-b border-line text-left text-caption text-muted">
-                <th className="px-card font-medium">Module</th>
-                {ACTIONS.map((a) => <th key={a.key} className="w-28 px-3 text-center font-medium" title={a.hint}>{a.label}</th>)}
+                <th className="px-card font-medium max-md:px-4">Module</th>
+                {ACTIONS.map((a) => <th key={a.key} className="w-28 px-3 text-center font-medium max-md:w-16 max-md:px-1" title={a.hint}>{a.label}</th>)}
               </tr>
             </thead>
             <tbody>
               {PERMISSION_GROUPS.map((g) => (
                 <Fragment key={g.group}>
                   <tr className="border-b border-line bg-subtle">
-                    <td className="px-card py-2 text-overline uppercase text-muted">{g.group}</td>
+                    <td className="px-card py-2 text-overline uppercase text-muted max-md:px-4">{g.group}</td>
                     {ACTIONS.map((a) => {
                       const s = colState(g.modules, a.key)
                       return (
-                        <td key={a.key} className="px-3 py-2">
+                        <td key={a.key} className="px-3 py-2 max-md:px-1">
                           {!s.empty && <span className="flex justify-center"><Checkbox {...s} disabled={locked} label={`${g.group} ${a.label}`} onChange={(on) => setColumn(g.modules, a.key, on)} /></span>}
                         </td>
                       )
@@ -145,11 +147,11 @@ export default function RolesPanel() {
                     const Icon = m.icon
                     return (
                       <tr key={m.key} className="h-row border-b border-line last:border-0">
-                        <td className="px-card">
-                          <span className="flex items-center gap-3"><Icon className="size-4 text-muted" strokeWidth={1.75} />{m.label}</span>
+                        <td className="px-card max-md:px-4 max-md:py-2.5">
+                          <span className="flex items-center gap-3 max-md:gap-2"><Icon className="size-4 text-muted" strokeWidth={1.75} />{m.label}</span>
                         </td>
                         {ACTIONS.map((a) => (
-                          <td key={a.key} className="px-3">
+                          <td key={a.key} className="px-3 max-md:px-1">
                             {canHave(m.key, a.key) ? (
                               <span className="flex justify-center">
                                 <Checkbox checked={has(m.key, a.key)} disabled={locked} label={`${m.label} ${a.label}`}
@@ -168,7 +170,7 @@ export default function RolesPanel() {
         </div>
 
         {dirty && (
-          <div className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-surface px-card py-3 shadow-float">
+          <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-surface px-card py-3 shadow-float">
             <span className="flex-1 text-body text-secondary">Unsaved changes to <span className="font-medium text-ink">{role.name}</span></span>
             <Button variant="secondary" onClick={() => setDraft(role.permissions)}>Discard</Button>
             <Button onClick={save}>Save permissions</Button>
