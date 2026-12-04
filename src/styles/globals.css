@@ -1,0 +1,94 @@
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* All headings follow the type scale - never style them per page. */
+  h1 { font-size: var(--text-h1); line-height: var(--text-h1--line-height); font-weight: 600; letter-spacing: var(--text-h1--letter-spacing); }
+  h2 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); font-weight: 600; }
+  h3 { font-size: var(--text-h3); line-height: var(--text-h3--line-height); font-weight: 600; }
+
+  ::selection {
+    background: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+@layer utilities {
+  /* Amounts, IDs, tables: digits line up. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Thin, quiet scrollbars everywhere (6px, thumb only). */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
+  }
+}
+
+@layer utilities {
+  /* Dark surfaces (sidebar): thumb only visible on hover. */
+  .scroll-dark {
+    scrollbar-color: transparent transparent;
+  }
+  .scroll-dark:hover {
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+  .scroll-dark::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+  .scroll-dark:hover::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+  }
+}
+
+@layer utilities {
+  /* Horizontal tab strips: scroll with trackpad/touch, no visible bar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  /* Logo swap for light / dark theme (components/common/Logo.jsx) */
+  .logo-dark { display: none; }
+  :root[data-theme="dark"] .logo-light { display: none; }
+  :root[data-theme="dark"] .logo-dark { display: block; }
+}

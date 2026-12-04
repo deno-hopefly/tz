@@ -1,0 +1,199 @@
+/*
+ * TizoPay Admin design tokens. The ONLY place raw design values live.
+ * Source: DESIGN_SYSTEM.md + Figma "Mode 1.tokens.json".
+ *
+ * Tailwind's default palette, font sizes and font weights are removed
+ * (`initial`), so only the classes defined here exist:
+ *   text-h1 / text-body / text-caption ...   bg-surface / text-muted / border-line ...
+ *   p-card / p-page / gap-section / h-control / rounded-card ...
+ */
+
+@theme {
+  /* ---------- Font ---------- */
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --font-weight-*: initial;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* ---------- Type scale (only these 8) ---------- */
+  --text-*: initial;
+  --text-display: 28px;
+  --text-display--line-height: 36px;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-h1: 22px;
+  --text-h1--line-height: 30px;
+  --text-h1--font-weight: 600;
+  --text-h1--letter-spacing: -0.01em;
+
+  --text-h2: 18px;
+  --text-h2--line-height: 26px;
+  --text-h2--font-weight: 600;
+
+  --text-h3: 15px;
+  --text-h3--line-height: 22px;
+  --text-h3--font-weight: 600;
+
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 400;
+
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 20px;
+  --text-body-strong--font-weight: 500;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 400;
+
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
+  --text-overline--font-weight: 500;
+  --text-overline--letter-spacing: 0.04em;
+
+  /* ---------- Colors (default palette removed) ---------- */
+  --color-*: initial;
+  --color-white: #ffffff;
+
+  /* Brand */
+  --color-brand: #aa0b1d;          /* Primary 01 */
+  --color-brand-dark: #701127;     /* Primary 02 */
+  --color-gold: #d8b646;           /* Secondary */
+  --color-cream: #fff5df;          /* Forground */
+
+  /* Surfaces */
+  --color-page: #f7f6f4;           /* Natural/07 */
+  --color-surface: #ffffff;        /* Natural/08 */
+  --color-subtle: #f3f0ec;         /* Natural/05 */
+  --color-subtle-2: #f3efe7;       /* Natural/06 */
+  --color-line: #ece8e1;           /* borders, dividers */
+  --color-line-strong: #dcd6cc;    /* input border */
+
+  /* Text */
+  --color-ink: #1a1a1a;            /* Natural/01 - primary text, primary button */
+  --color-ink-2: #1f1f1f;          /* Natural/02 - primary button hover */
+  --color-secondary: #474747;      /* Natural/03 */
+  --color-muted: #858585;          /* Natural/04 */
+
+  /* Status (fg + tinted bg) */
+  --color-success: #15c45e;
+  --color-success-text: #0e8a42;
+  --color-success-bg: #e3f8ec;
+  --color-warning: #ffb133;
+  --color-warning-text: #a86500;
+  --color-warning-bg: #fff3df;
+  --color-info: #0078ff;
+  --color-info-text: #0060cc;
+  --color-info-bg: #e5f1ff;
+  --color-danger: #aa0b1d;
+  --color-danger-text: #aa0b1d;
+  --color-danger-bg: #fbe9eb;
+  --color-neutral-text: #474747;
+  --color-neutral-bg: #f3f0ec;
+
+  /* Semantic roles - components use THESE, so dark mode only swaps values */
+  --color-primary: #1a1a1a;        /* primary button, active page number */
+  --color-primary-hover: #333333;
+  --color-on-primary: #ffffff;
+  --color-sidebar: #1a1a1a;
+  --color-overlay: rgba(26, 26, 26, 0.4);
+  --color-avatar-bg: #fff5df;
+  --color-avatar-text: #701127;
+  --color-chart-line: #aa0b1d;
+
+  /* ---------- Spacing (named, on top of 4px grid: p-1=4, p-2=8, p-3=12, p-4=16, p-5=20, p-6=24) ---------- */
+  --spacing-page: 24px;            /* content area padding */
+  --spacing-page-sm: 16px;         /* mobile content padding */
+  --spacing-section: 24px;         /* between cards / sections, page header -> content */
+  --spacing-card: 20px;            /* card padding */
+  --spacing-stack: 16px;           /* card title -> body, form field gap */
+  --spacing-inline: 8px;           /* icon + text, buttons in a row */
+  --spacing-label: 6px;            /* label -> input */
+
+  /* Fixed sizes */
+  --spacing-header: 64px;
+  --spacing-sidebar: 260px;
+  --spacing-sidebar-collapsed: 72px;
+  --spacing-control: 40px;         /* button / input / select */
+  --spacing-control-sm: 32px;      /* small button, filter chip */
+  --spacing-row: 52px;             /* table row */
+  --spacing-row-head: 44px;        /* table header row */
+  --spacing-badge: 24px;
+  --spacing-form: 880px;           /* form max width */
+
+  /* ---------- Radius ---------- */
+  --radius-*: initial;
+  --radius-sm: 8px;                /* inputs, small buttons */
+  --radius-card: 12px;             /* cards, tables, modals */
+  --radius-pill: 9999px;           /* badges, primary buttons */
+
+  /* ---------- Shadow (only floating layers) ---------- */
+  --shadow-*: initial;
+  --shadow-float: 0 8px 24px rgba(26, 26, 26, 0.08);
+  --shadow-focus: 0 0 0 3px rgba(26, 26, 26, 0.12);
+}
+
+/*
+ * DARK MODE - same token names, different values.
+ * Activated by <html data-theme="dark"> (see store/ui.store.js).
+ * Never write dark: classes in pages; add/adjust a token here instead.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-cream: #2b2216;
+
+  --color-page: #111111;
+  --color-surface: #1a1a1a;
+  --color-subtle: #242424;
+  --color-subtle-2: #2a2a2a;
+  --color-line: #2c2c2c;
+  --color-line-strong: #3d3d3d;
+
+  --color-ink: #f3f0ec;
+  --color-ink-2: #ffffff;
+  --color-secondary: #b8b4ae;
+  --color-muted: #8a8780;
+
+  --color-success-text: #3ddc84;
+  --color-success-bg: #12301f;
+  --color-warning-text: #ffc266;
+  --color-warning-bg: #36280f;
+  --color-info-text: #5aa9ff;
+  --color-info-bg: #0f2440;
+  --color-danger-text: #ff6b78;
+  --color-danger-bg: #3a1216;
+  --color-neutral-text: #b8b4ae;
+  --color-neutral-bg: #2a2a2a;
+
+  --color-primary: #f3f0ec;
+  --color-primary-hover: #ffffff;
+  --color-on-primary: #1a1a1a;
+  --color-sidebar: #0b0b0b;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+  --color-avatar-bg: #36280f;
+  --color-avatar-text: #e9c46a;
+  --color-chart-line: #e5394b;
+
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-focus: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+/* Motion - only these two (modal / overlay) */
+@theme {
+  --animate-fade: fade-in 150ms ease-out;
+  --animate-pop: pop-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
