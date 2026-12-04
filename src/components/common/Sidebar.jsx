@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
-import { ChevronDown, LifeBuoy, X } from "lucide-react"
+import { ChevronDown, LogOut, Settings, X } from "lucide-react"
 import { NAVIGATION } from "@/constants/navigation"
 import { useUIStore } from "@/store/ui.store"
 import { useUsersStore } from "@/store/users.store"
@@ -115,6 +115,7 @@ function NavGroup({ group, collapsed, onNavigate }) {
 }
 
 function SidebarContent({ collapsed, onNavigate }) {
+  const askLogout = useAuthStore((s) => s.askLogout)
   return (
     <div className="flex h-full flex-col">
       <div className={cn("flex h-header shrink-0 items-center mt-2", collapsed ? "justify-center" : "px-5")}>
@@ -129,20 +130,19 @@ function SidebarContent({ collapsed, onNavigate }) {
         </div>
       </nav>
 
-      <div className="shrink-0 border-t border-white/8 p-3">
-        {collapsed ? (
-          <button title="Help & docs" className="flex h-control w-full items-center justify-center rounded-sm text-white/65 hover:bg-white/6 hover:text-white">
-            <LifeBuoy className="size-5" strokeWidth={1.75} />
-          </button>
-        ) : (
-          <div className="flex items-center gap-3 rounded-sm bg-white/6 p-3">
-            <LifeBuoy className="size-5 shrink-0 text-gold" strokeWidth={1.75} />
-            <div className="min-w-0 flex-1">
-              <p className="text-body-strong text-white">Need help?</p>
-              <p className="truncate text-caption text-white/50">Admin guide & docs</p>
-            </div>
-          </div>
-        )}
+      <div className="flex shrink-0 flex-col gap-1 border-t border-white/8 p-3">
+        <NavItem item={{ label: "Settings", to: "/settings", icon: Settings }} collapsed={collapsed} onClick={onNavigate} />
+        <button
+          onClick={() => { onNavigate?.(); askLogout() }}
+          title={collapsed ? "Log out" : undefined}
+          className={cn(
+            "flex h-control items-center gap-3 rounded-sm text-body text-white/65 transition-colors hover:bg-white/6 hover:text-white",
+            collapsed ? "justify-center" : "px-3",
+          )}
+        >
+          <LogOut className="size-5 shrink-0" strokeWidth={1.75} />
+          {!collapsed && <span className="flex-1 truncate text-left">Log out</span>}
+        </button>
       </div>
     </div>
   )

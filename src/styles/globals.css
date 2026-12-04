@@ -29,6 +29,12 @@
     outline: none;
     box-shadow: var(--shadow-focus);
   }
+  /* Fields show focus on their wrapper (focus-within border), not on the bare input. */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    box-shadow: none;
+  }
 }
 
 @layer utilities {

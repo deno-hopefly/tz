@@ -2,6 +2,7 @@ import { Outlet, useMatches } from "react-router-dom"
 import Sidebar from "@/components/common/Sidebar"
 import Header from "@/components/common/Header"
 import Toaster from "@/components/ui/Toaster"
+import LogoutConfirm from "@/components/common/LogoutConfirm"
 import { cn } from "@/utils/cn"
 
 export default function AdminLayout() {
@@ -19,6 +20,7 @@ export default function AdminLayout() {
         </main>
       </div>
       <Toaster />
+      <LogoutConfirm />
     </div>
   )
 }

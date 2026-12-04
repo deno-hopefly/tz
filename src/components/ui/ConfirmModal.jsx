@@ -22,12 +22,13 @@ const TONES = {
  *   impact         list of bullet points: what will happen
  *   reasons        options -> reason is REQUIRED (goes to the audit log)
  *   requireNote    note textarea required
+ *   hideNote       no note field (simple confirms, e.g. log out)
  *   confirmLabel
  *   onConfirm({ reason, note })  may return a Promise -> button shows loading
  */
 export default function ConfirmModal({
   open, onClose, onConfirm, tone = "danger", icon: Icon = AlertTriangle, title, description,
-  impact, reasons, requireNote, confirmLabel = "Confirm",
+  impact, reasons, requireNote, hideNote, confirmLabel = "Confirm",
 }) {
   const [reason, setReason] = useState("")
   const [note, setNote] = useState("")
@@ -92,14 +93,14 @@ export default function ConfirmModal({
             </div>
           )}
 
-          <Textarea
+          {!hideNote && <Textarea
             label={requireNote || reason === "other" ? "Note *" : "Note (optional)"}
             placeholder="Add details for the audit log…"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             error={touched && noteMissing ? "Please add a note" : undefined}
             hint="Visible to admins only. Saved in the audit log."
-          />
+          />}
         </div>
 
         <div className="flex items-center justify-end gap-inline border-t border-line px-card py-4">

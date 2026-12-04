@@ -55,7 +55,6 @@ export const NAVIGATION = [
       { label: "Reports", to: "/reports", icon: BarChart3, permission: "reports" },
       { label: "Audit Logs", to: "/audit-logs", icon: ScrollText, permission: "audit" },
       { label: "Integrations", to: "/integrations", icon: Plug, permission: "integrations" },
-      { label: "Settings", to: "/settings", icon: Settings, permission: "settings" },
     ],
   },
 ]

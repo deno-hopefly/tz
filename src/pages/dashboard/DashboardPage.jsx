@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { ArrowLeftRight, DollarSign, Download, Users, Wallet } from "lucide-react"
+import { ArrowLeftRight, DollarSign, Users, Wallet } from "lucide-react"
 import PageHeader from "@/components/ui/PageHeader"
 import StatCard from "@/components/ui/StatCard"
 import Card from "@/components/ui/Card"
@@ -92,7 +92,6 @@ export default function DashboardPage() {
         actions={
           <>
             <Select value={range} onChange={setRange} options={RANGE_OPTIONS} />
-            <Button variant="secondary" icon={Download}>Export</Button>
           </>
         }
       />

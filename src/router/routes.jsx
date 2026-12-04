@@ -56,6 +56,7 @@ export const router = createBrowserRouter([
           { path: "approvals", element: load(() => import("@/pages/approvals/ApprovalsPage")) },
           { path: "reports", element: load(() => import("@/pages/reports/ReportsPage")) },
           { path: "audit-logs", element: load(() => import("@/pages/audit/AuditLogsPage")) },
+          { path: "account/:section?", element: load(() => import("@/pages/account/AccountPage")) },
           { path: "settings", element: load(() => import("@/pages/settings/SettingsPage")) },
           { path: "integrations", element: load(() => import("@/pages/integrations/IntegrationsPage")) },
           { path: "ui-kit", element: load(() => import("@/pages/design-preview/DesignPreviewPage")) },

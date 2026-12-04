@@ -13,7 +13,7 @@ export default function LoginPage() {
 
   const submit = (e) => {
     e.preventDefault()
-    login({ name: "Rahul Verma", role: "Super Admin" })
+    login({ name: "Rahul Verma", role: "Super Admin", email: e.target.email?.value || "admin@tizopay.com", phone: "+971 50 123 4567" })
     navigate("/dashboard")
   }
 
@@ -42,7 +42,7 @@ export default function LoginPage() {
             <p className="text-body text-secondary">Sign in to your admin account.</p>
           </div>
           <div className="flex flex-col gap-stack">
-            <Input label="Email" type="email" icon={Mail} placeholder="admin@tizopay.com" defaultValue="admin@tizopay.com" />
+            <Input name="email" label="Email" type="email" icon={Mail} placeholder="admin@tizopay.com" defaultValue="admin@tizopay.com" />
             <Input
               label="Password"
               type={show ? "text" : "password"}

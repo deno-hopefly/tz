@@ -1,16 +1,17 @@
 import { useNavigate } from "react-router-dom"
-import { Bell, ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeft, Search, Sun, User } from "lucide-react"
+import { ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeft, Sun, User } from "lucide-react"
 import { useUIStore } from "@/store/ui.store"
 import { useAuthStore } from "@/store/auth.store"
 import Avatar from "@/components/ui/Avatar"
 import DropdownMenu from "@/components/ui/DropdownMenu"
+import NotificationBell from "./NotificationBell"
 import { cn } from "@/utils/cn"
 
 const iconBtn = "flex size-control items-center justify-center rounded-pill text-secondary transition-colors hover:bg-subtle hover:text-ink"
 
 export default function Header() {
   const { toggleSidebar, setMobileSidebar, theme, toggleTheme } = useUIStore()
-  const { user, logout } = useAuthStore()
+  const { user, askLogout } = useAuthStore()
   const navigate = useNavigate()
 
   return (
@@ -22,19 +23,11 @@ export default function Header() {
         <PanelLeft className="size-5" strokeWidth={1.75} />
       </button>
 
-      <label className="flex h-control max-w-md flex-1 items-center gap-inline rounded-pill bg-subtle px-4">
-        <Search className="size-4 text-muted" />
-        <input className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-muted" placeholder="Search user, email, transaction ID…" />
-      </label>
-
       <div className="ml-auto flex items-center gap-2">
         <button className={iconBtn} onClick={toggleTheme} title={theme === "dark" ? "Light mode" : "Dark mode"}>
           {theme === "dark" ? <Sun className="size-5" strokeWidth={1.75} /> : <Moon className="size-5" strokeWidth={1.75} />}
         </button>
-        <button className={cn(iconBtn, "relative")}>
-          <Bell className="size-5" strokeWidth={1.75} />
-          <span className="absolute top-2.5 right-2.5 size-2 rounded-pill bg-brand ring-2 ring-surface" />
-        </button>
+        <NotificationBell className={iconBtn} />
 
         <DropdownMenu
           trigger={({ open, toggle }) => (
@@ -49,13 +42,14 @@ export default function Header() {
           )}
           items={[
             { heading: "Account" },
-            { label: "My profile", icon: User },
-            { label: "Change password", icon: KeyRound },
+            { label: "My profile", icon: User, onClick: () => navigate("/account/profile") },
+            { label: "Change password", icon: KeyRound, onClick: () => navigate("/account/security") },
             { divider: true },
-            { label: "Log out", icon: LogOut, danger: true, onClick: () => { logout(); navigate("/login") } },
+            { label: "Log out", icon: LogOut, danger: true, onClick: askLogout },
           ]}
         />
       </div>
+
     </header>
   )
 }
