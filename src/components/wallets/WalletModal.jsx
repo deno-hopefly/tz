@@ -1,11 +1,10 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { ExternalLink, Minus, Plus, Scale, Snowflake, Sun } from "lucide-react"
-import Modal, { ModalSection } from "@/components/ui/Modal"
+import Modal, { ModalSection, ModalStats } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import Input from "@/components/ui/Input"
 import Select from "@/components/ui/Select"
-import Avatar from "@/components/ui/Avatar"
 import StatusBadge from "@/components/ui/StatusBadge"
 import ConfirmModal from "@/components/ui/ConfirmModal"
 import { useWalletsStore } from "@/store/wallets.store"
@@ -72,7 +71,7 @@ function AdjustModal({ w, onClose }) {
             </button>
           ))}
         </div>
-        <Input label="Amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} error={error}
+        <Input label="Amount" placeholder="0.00" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} error={error}
           icon={() => <span className="text-caption text-muted">{w.currency}</span>} />
         <Select label="Reason" className="w-full" value={reason} placeholder="Choose a reason" onChange={setReason} options={ADJUST_REASONS} />
         <Input label="Note (optional)" placeholder="Ticket ID or details" value={note} onChange={(e) => setNote(e.target.value)} />
@@ -99,18 +98,10 @@ export default function WalletModal({ id, onClose }) {
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar name={w.userName} />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate">{w.userName} · {w.currency}</h2>
-                <StatusBadge status={w.status} />
-              </div>
-              <p className="truncate font-mono text-caption text-muted">{w.id}</p>
-            </div>
-          </div>
-        }
+        avatar={w.userName}
+        title={`${w.userName} · ${w.currency}`}
+        badges={<><StatusBadge status={w.status} /></>}
+        subtitle={w.id}
         footerStart={<Link to={`/users/${w.userId}?tab=wallets`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink"><ExternalLink className="size-4" /> View user</Link>}
         footer={
           <>
@@ -122,14 +113,7 @@ export default function WalletModal({ id, onClose }) {
         }
       >
         <div className="flex flex-col gap-section">
-          <div className="grid grid-cols-3 gap-3">
-            {[["Balance", w.balance], ["On hold", w.onHold], ["Available", w.balance - w.onHold]].map(([k, v]) => (
-              <div key={k} className="flex flex-col gap-1 rounded-sm bg-subtle px-4 py-3">
-                <span className="text-caption text-muted">{k}</span>
-                <span className="text-h3 tabular">{formatMoney(v, w.currency)}</span>
-              </div>
-            ))}
-          </div>
+          <ModalStats items={[["Balance", w.balance], ["On hold", w.onHold], ["Available", w.balance - w.onHold]].map(([label, v]) => ({ label, value: formatMoney(v, w.currency) }))} />
 
           <ModalSection title="Ledger">
             <div className="overflow-hidden rounded-sm border border-line">

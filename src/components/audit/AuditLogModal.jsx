@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Lock } from "lucide-react"
+import { ArrowRight, ExternalLink, Lock } from "lucide-react"
 import Modal, { ModalSection } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import Avatar from "@/components/ui/Avatar"
@@ -19,25 +19,10 @@ export default function AuditLogModal({ log: l, queue, onNavigate, onClose }) {
       open
       onClose={onClose}
       size="lg"
-      header={
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate">{l.action}</h2>
-              <SeverityBadge severity={l.severity} />
-              {l.result === "Failed" && <StatusBadge status="Failed" />}
-            </div>
-            <p className="truncate font-mono text-caption text-muted">{l.id} · {formatDate(l.at)}</p>
-          </div>
-          {queue.length > 1 && (
-            <div className="ml-auto hidden items-center gap-1 sm:flex">
-              <span className="mr-2 text-caption text-muted tabular">{idx + 1} of {queue.length}</span>
-              <Button variant="secondary" size="icon" className="size-control-sm" disabled={!prev} onClick={() => onNavigate(prev)} aria-label="Previous"><ChevronLeft className="size-4" /></Button>
-              <Button variant="secondary" size="icon" className="size-control-sm" disabled={!next} onClick={() => onNavigate(next)} aria-label="Next"><ChevronRight className="size-4" /></Button>
-            </div>
-          )}
-        </div>
-      }
+      title={l.action}
+      badges={<><SeverityBadge severity={l.severity} />{l.result === "Failed" && <StatusBadge status="Failed" />}</>}
+      subtitle={`${l.id} · ${formatDate(l.at)}`}
+      nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
       footerStart={<span className="flex items-center gap-1.5 text-caption text-muted"><Lock className="size-3.5" /> Audit logs can't be edited or deleted</span>}
       footer={
         <>

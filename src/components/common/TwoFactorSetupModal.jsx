@@ -18,45 +18,83 @@ const randomBackupCodes = () =>
 const STEPS = ["Scan QR code", "Verify code", "Backup codes"]
 
 /** 6 boxes, one digit each. Paste of the full code works. */
-function CodeInput({ value, onChange, error }) {
+export function CodeInput({ value, onChange, error }) {
+  // value is always a gap-free string of digits ("", "8", "84" …): box i shows value[i]
   const refs = useRef([])
-  const digits = value.padEnd(6, " ").split("").slice(0, 6)
+  // latest value even between fast keystrokes (before React re-renders)
+  const cur = useRef(value)
+  cur.current = value
+  const update = (v) => { cur.current = v; onChange(v) }
+  const focus = (i) => {
+    const el = refs.current[Math.max(0, Math.min(i, 5))]
+    el?.focus()
+    requestAnimationFrame(() => el?.select())
+  }
 
-  const setAt = (i, d) => {
-    const next = digits.map((c, j) => (j === i ? d : c)).join("").replace(/\s+$/, "")
-    onChange(next.replace(/ /g, ""))
+  // fills from index i (never leaves a gap), used by typing and paste
+  const fill = (i, digits) => {
+    const v = cur.current
+    const start = Math.min(i, v.length)
+    const next = (v.slice(0, start) + digits + v.slice(start + digits.length)).slice(0, 6)
+    update(next)
+    focus(start + digits.length)
   }
-  const onKey = (i, e) => {
-    if (e.key === "Backspace" && !digits[i].trim() && i > 0) refs.current[i - 1]?.focus()
-    if (e.key === "ArrowLeft" && i > 0) refs.current[i - 1]?.focus()
-    if (e.key === "ArrowRight" && i < 5) refs.current[i + 1]?.focus()
-  }
+
   const onInput = (i, e) => {
-    const d = e.target.value.replace(/\D/g, "")
-    if (!d) return setAt(i, " ")
-    if (d.length > 1) {
-      onChange(d.slice(0, 6))
-      refs.current[Math.min(d.length, 6) - 1]?.focus()
-      return
+    // the box may already hold a digit: take only what was just typed
+    const typed = (e.nativeEvent.data ?? e.target.value).replace(/\D/g, "")
+    if (!typed) return
+    fill(i, typed.slice(-1))
+  }
+
+  const onPaste = (i, e) => {
+    e.preventDefault()
+    const digits = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6)
+    if (digits) fill(digits.length === 6 ? 0 : i, digits)
+  }
+
+  const onKey = (i, e) => {
+    const v = cur.current
+    if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // handle typing here so retyping the same digit still moves forward
+      e.preventDefault()
+      fill(i, e.key)
+    } else if (e.key === "Backspace") {
+      e.preventDefault()
+      if (v[i]) {
+        update(v.slice(0, i) + v.slice(i + 1))
+        focus(i)
+      } else if (i > 0) {
+        update(v.slice(0, i - 1) + v.slice(i))
+        focus(i - 1)
+      }
+    } else if (e.key === "Delete") {
+      e.preventDefault()
+      update(v.slice(0, i) + v.slice(i + 1))
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault()
+      focus(i - 1)
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault()
+      focus(Math.min(i + 1, v.length))
     }
-    setAt(i, d)
-    if (i < 5) refs.current[i + 1]?.focus()
   }
 
   return (
     <div className="flex justify-center gap-2">
-      {digits.map((d, i) => (
+      {Array.from({ length: 6 }, (_, i) => (
         <input
           key={i}
           ref={(el) => (refs.current[i] = el)}
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
-          maxLength={6}
-          value={d.trim()}
+          aria-label={`Digit ${i + 1}`}
+          value={value[i] || ""}
           autoFocus={i === 0}
           onChange={(e) => onInput(i, e)}
+          onPaste={(e) => onPaste(i, e)}
           onKeyDown={(e) => onKey(i, e)}
-          onFocus={(e) => e.target.select()}
+          onFocus={(e) => (i > cur.current.length ? focus(cur.current.length) : e.target.select())}
           className={cn(
             "size-12 rounded-sm border bg-surface text-center text-h3 tabular outline-none transition-colors focus:border-ink",
             error ? "border-danger" : "border-line-strong",

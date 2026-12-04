@@ -41,7 +41,7 @@ const Group = ({ title, children }) => (
 )
 
 const num = (v) => v.replace(/[^\d.]/g, "")
-const money = { icon: () => <span className="text-body text-muted">$</span>, inputMode: "decimal" }
+const money = { icon: () => <span className="text-body text-muted">$</span>, inputMode: "decimal", placeholder: "0.00" }
 
 function validate(key, v) {
   const e = {}
@@ -77,7 +77,7 @@ function Fields({ section, v, set, e }) {
   if (section === "general") return (
     <>
       <Group title="Platform">
-        <Row label="Platform name" hint="Shown in emails and the admin panel">{text("platformName")}</Row>
+        <Row label="Platform name" hint="Shown in emails and the admin panel">{text("platformName", { placeholder: "e.g. TizoPay" })}</Row>
         <Row label="Base currency" hint="Reports and dashboards use this currency">
           <Select className="w-full" value={v.baseCurrency} onChange={(x) => set("baseCurrency", x)} options={["USD", "EUR", "AED", "INR"].map((c) => ({ value: c, label: c }))} />
         </Row>
@@ -91,8 +91,8 @@ function Fields({ section, v, set, e }) {
         </Row>
       </Group>
       <Group title="Support contact">
-        <Row label="Support email" hint="Users see this in the app's Help screen">{text("supportEmail")}</Row>
-        <Row label="Support phone">{text("supportPhone")}</Row>
+        <Row label="Support email" hint="Users see this in the app's Help screen">{text("supportEmail", { placeholder: "support@tizopay.com" })}</Row>
+        <Row label="Support phone">{text("supportPhone", { placeholder: "+971 4 000 0000" })}</Row>
       </Group>
     </>
   )
@@ -101,15 +101,15 @@ function Fields({ section, v, set, e }) {
     <>
       <Group title="Admin sign-in">
         <Row label="Require 2FA for all admins" hint="Admins without 2FA must set it up on next login">{sw("require2FA", "Require 2FA")}</Row>
-        <Row label="Session timeout" hint="Sign out after this many minutes of no activity">{text("sessionTimeout", { inputMode: "numeric" })}</Row>
-        <Row label="Max failed login attempts" hint="The account locks for 30 minutes after this">{text("maxLoginAttempts", { inputMode: "numeric" })}</Row>
-        <Row label="Password expiry (days)" hint="Admins must change their password after this">{text("passwordExpiry", { inputMode: "numeric" })}</Row>
+        <Row label="Session timeout" hint="Sign out after this many minutes of no activity">{text("sessionTimeout", { inputMode: "numeric", placeholder: "e.g. 30" })}</Row>
+        <Row label="Max failed login attempts" hint="The account locks for 30 minutes after this">{text("maxLoginAttempts", { inputMode: "numeric", placeholder: "e.g. 5" })}</Row>
+        <Row label="Password expiry (days)" hint="Admins must change their password after this">{text("passwordExpiry", { inputMode: "numeric", placeholder: "e.g. 90" })}</Row>
       </Group>
       <Group title="Network">
         <Row label="IP allowlist" hint="Only allow admin logins from these IPs">{sw("ipAllowlist", "IP allowlist")}</Row>
         {v.ipAllowlist && (
           <Row stack label="Allowed IPs" hint="One IP or CIDR range per line">
-            <Textarea rows={3} value={v.allowedIps} onChange={(x) => set("allowedIps", x.target.value)} error={e.allowedIps} />
+            <Textarea rows={3} placeholder={"203.0.113.10\n198.51.100.0/24"} value={v.allowedIps} onChange={(x) => set("allowedIps", x.target.value)} error={e.allowedIps} />
           </Row>
         )}
       </Group>
@@ -126,7 +126,7 @@ function Fields({ section, v, set, e }) {
       </Group>
       <Group title="Users & cards">
         <Row label="KYC required above" hint="Users must finish KYC to hold or send more than this">{text("kycRequiredAbove", money)}</Row>
-        <Row label="Max cards per user" hint="Virtual and physical together">{text("maxCardsPerUser", { inputMode: "numeric" })}</Row>
+        <Row label="Max cards per user" hint="Virtual and physical together">{text("maxCardsPerUser", { inputMode: "numeric", placeholder: "e.g. 5" })}</Row>
       </Group>
     </>
   )
@@ -134,7 +134,7 @@ function Fields({ section, v, set, e }) {
   if (section === "notifications") return (
     <>
       <Group title="Email alerts">
-        <Row label="Alert email" hint="Where admin alerts are sent">{text("alertEmail")}</Row>
+        <Row label="Alert email" hint="Where admin alerts are sent">{text("alertEmail", { placeholder: "alerts@tizopay.com" })}</Row>
         <Row label="New withdrawal needs approval">{sw("emailNewWithdrawal", "New withdrawal")}</Row>
         <Row label="High-risk activity" hint="Large or unusual transactions, blocked logins">{sw("emailHighRisk", "High risk")}</Row>
         <Row label="KYC backlog" hint="When more than 20 KYC requests are waiting">{sw("emailKycBacklog", "KYC backlog")}</Row>
@@ -156,12 +156,12 @@ function Fields({ section, v, set, e }) {
       )}
       <Group title="Maintenance mode">
         <Row label="Maintenance mode" hint="Users see the message below instead of the app">{sw("enabled", "Maintenance mode")}</Row>
-        <Row stack label="Message to users"><Textarea rows={2} value={v.message} onChange={(x) => set("message", x.target.value)} error={e.message} /></Row>
+        <Row stack label="Message to users"><Textarea rows={2} placeholder="e.g. We're upgrading TizoPay. Back by 10:00 GST." value={v.message} onChange={(x) => set("message", x.target.value)} error={e.message} /></Row>
         <Row label="Keep withdrawals open" hint="Let users take money out during maintenance">{sw("allowWithdrawals", "Withdrawals")}</Row>
         <Row label="Keep cards working" hint="Card payments keep working during maintenance">{sw("allowCards", "Cards")}</Row>
       </Group>
       <Group title="App version">
-        <Row label="Minimum app version" hint="Older apps are asked to update">{text("minAppVersion")}</Row>
+        <Row label="Minimum app version" hint="Older apps are asked to update">{text("minAppVersion", { placeholder: "e.g. 2.4.0" })}</Row>
         <Row label="Force update" hint="Older apps can't be used until updated">{sw("forceUpdate", "Force update")}</Row>
       </Group>
     </>

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Eye, Paperclip, Snowflake } from "lucide-react"
+import { CheckCircle2, ExternalLink, Eye, Paperclip, Snowflake } from "lucide-react"
 import Modal, { ModalSection } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import StatusBadge from "@/components/ui/StatusBadge"
@@ -56,25 +56,10 @@ export default function CardIssueModal({ id, queue = [], onNavigate, onClose }) 
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate">{issue.category}</h2>
-                <StatusBadge status={issue.status} />
-                <PriorityBadge priority={issue.priority} />
-              </div>
-              <p className="truncate text-caption text-muted">{issue.id} · {issue.userName} · {formatDate(issue.createdAt)}</p>
-            </div>
-            {queue.length > 1 && (
-              <div className="ml-auto hidden items-center gap-1 sm:flex">
-                <span className="mr-2 text-caption text-muted tabular">{idx + 1} of {queue.length}</span>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!prev} onClick={() => onNavigate(prev)} aria-label="Previous"><ChevronLeft className="size-4" /></Button>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!next} onClick={() => onNavigate(next)} aria-label="Next"><ChevronRight className="size-4" /></Button>
-              </div>
-            )}
-          </div>
-        }
+        title={issue.category}
+        badges={<><StatusBadge status={issue.status} /><PriorityBadge priority={issue.priority} /></>}
+        subtitle={`${issue.id} · ${issue.userName} · ${formatDate(issue.createdAt)}`}
+        nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
           <Link to={`/cards/${issue.cardId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
             <ExternalLink className="size-4" /> Open card

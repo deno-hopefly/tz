@@ -1,9 +1,8 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { ChevronLeft, ChevronRight, ExternalLink, RefreshCw, Undo2, XCircle } from "lucide-react"
+import { ExternalLink, RefreshCw, Undo2, XCircle } from "lucide-react"
 import Modal, { ModalSection } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
-import Avatar from "@/components/ui/Avatar"
 import StatusBadge from "@/components/ui/StatusBadge"
 import DetailList from "@/components/ui/DetailList"
 import Timeline from "@/components/ui/Timeline"
@@ -69,25 +68,11 @@ export default function ServiceOrderModal({ order: o, title, subtitle, details, 
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar name={o.userName} />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate">{title}</h2>
-                <StatusBadge status={o.status} />
-              </div>
-              <p className="truncate text-caption text-muted">{o.id} · {o.userName} · {formatDate(o.createdAt)}</p>
-            </div>
-            {queue.length > 1 && (
-              <div className="ml-auto hidden items-center gap-1 sm:flex">
-                <span className="mr-2 text-caption text-muted tabular">{idx + 1} of {queue.length}</span>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!prev} onClick={() => onNavigate(prev)} aria-label="Previous"><ChevronLeft className="size-4" /></Button>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!next} onClick={() => onNavigate(next)} aria-label="Next"><ChevronRight className="size-4" /></Button>
-              </div>
-            )}
-          </div>
-        }
+        avatar={o.userName}
+        title={title}
+        badges={<><StatusBadge status={o.status} /></>}
+        subtitle={`${o.id} · ${o.userName} · ${formatDate(o.createdAt)}`}
+        nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={<Link to={`/users/${o.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink"><ExternalLink className="size-4" /> View user</Link>}
         footer={
           <>

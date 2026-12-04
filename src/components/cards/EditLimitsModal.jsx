@@ -61,6 +61,7 @@ export default function EditLimitsModal({ card, open, onClose }) {
           <div key={k} className="flex flex-col gap-1">
             <Input
               label={label}
+              placeholder="0.00"
               inputMode="decimal"
               value={values[k]}
               onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value.replace(/[^\d.]/g, "") }))}

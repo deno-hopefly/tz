@@ -1,71 +1,240 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { Eye, EyeOff, Lock, Mail } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, FileClock, Lock, Mail, ShieldCheck, Users } from "lucide-react"
 import Button from "@/components/ui/Button"
 import Input from "@/components/ui/Input"
+import Checkbox from "@/components/ui/Checkbox"
 import Logo from "@/components/common/Logo"
+import ThemeToggle from "@/components/common/ThemeToggle"
+import { CodeInput } from "@/components/common/TwoFactorSetupModal"
+import { LEGAL_LINKS } from "@/pages/legal/LegalLayout"
 import { useAuthStore } from "@/store/auth.store"
 
-export default function LoginPage() {
-  const [show, setShow] = useState(false)
-  const login = useAuthStore((s) => s.login)
-  const navigate = useNavigate()
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-  const submit = (e) => {
+const FEATURES = [
+  { icon: ShieldCheck, title: "Bank-grade security", text: "2-step verification, IP allowlist and session controls" },
+  { icon: Users, title: "Role-based access", text: "Every admin sees only what their role allows" },
+  { icon: FileClock, title: "Full audit trail", text: "Every action is logged with who, what and when" },
+]
+
+const fakeRequest = (ms = 700) => new Promise((r) => setTimeout(r, ms))
+
+function Heading({ title, text }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h1>{title}</h1>
+      <p className="text-body text-secondary">{text}</p>
+    </div>
+  )
+}
+
+function ErrorBanner({ children }) {
+  return (
+    <div className="flex items-start gap-2 rounded-sm bg-danger-bg px-3 py-2.5 text-body text-danger-text" role="alert">
+      <AlertCircle className="mt-0.5 size-4 shrink-0" /> {children}
+    </div>
+  )
+}
+
+/* Step 1 - email + password */
+function SignIn({ onNext, onForgot }) {
+  const [form, setForm] = useState({ email: "", password: "" })
+  const [remember, setRemember] = useState(false)
+  const [show, setShow] = useState(false)
+  const [errors, setErrors] = useState({})
+  const [loading, setLoading] = useState(false)
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }))
+    setErrors((er) => ({ ...er, [k]: undefined, form: undefined }))
+  }
+
+  const submit = async (e) => {
     e.preventDefault()
-    login({ name: "Rahul Verma", role: "Super Admin", email: e.target.email?.value || "admin@tizopay.com", phone: "+971 50 123 4567" })
-    navigate("/dashboard")
+    const err = {}
+    if (!form.email.trim()) err.email = "Email is required"
+    else if (!EMAIL_RE.test(form.email.trim())) err.email = "Enter a valid email address"
+    if (!form.password) err.password = "Password is required"
+    else if (form.password.length < 8) err.password = "Password must be at least 8 characters"
+    setErrors(err)
+    if (Object.keys(err).length) return
+    setLoading(true)
+    // TODO: POST /auth/login when the backend is ready
+    await fakeRequest()
+    setLoading(false)
+    onNext({ email: form.email.trim(), remember })
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
-      {/* Brand panel - same red gradient as the app onboarding */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-b from-brand to-brand-dark p-12 text-white lg:flex">
-        <Logo variant="white" size="lg" />
-        <div className="max-w-md">
-          <p className="text-overline uppercase text-gold">Control Center</p>
-          <p className="mt-3 text-display">Manage users, money and services in one place.</p>
-          <p className="mt-4 text-body text-white/70">
-            Secure access for TizoPay Super Admins and authorised team members.
-          </p>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-section">
+      <Heading title="Sign in to Admin" text="Enter your work email and password to continue." />
+      {errors.form && <ErrorBanner>{errors.form}</ErrorBanner>}
+      <div className="flex flex-col gap-stack">
+        <Input
+          label="Work email" type="email" icon={Mail} autoComplete="username" autoFocus
+          placeholder="name@tizopay.com" value={form.email} onChange={set("email")} error={errors.email}
+        />
+        <div className="flex flex-col gap-label">
+          <Input
+            label="Password" type={show ? "text" : "password"} icon={Lock} autoComplete="current-password"
+            placeholder="Enter your password" value={form.password} onChange={set("password")} error={errors.password}
+            right={
+              <button type="button" tabIndex={-1} title={show ? "Hide password" : "Show password"} onClick={() => setShow((v) => !v)} className="text-muted hover:text-ink">
+                {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            }
+          />
         </div>
-        <p className="text-caption text-white/50">© 2026 TizoPay. All rights reserved.</p>
-        <div className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-pill border-40 border-white/5" />
+        <div className="flex items-center justify-between">
+          <label className="flex cursor-pointer items-center gap-2 text-body text-secondary">
+            <Checkbox checked={remember} onChange={setRemember} label="Keep me signed in" /> Keep me signed in
+          </label>
+          <button type="button" onClick={onForgot} className="text-body-strong text-brand hover:underline">Forgot password?</button>
+        </div>
       </div>
+      <Button type="submit" loading={loading} className="w-full justify-center">Sign in</Button>
+    </form>
+  )
+}
 
-      {/* Form */}
-      <div className="flex items-center justify-center bg-page p-page">
-        <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-section">
-          <div className="lg:hidden"><Logo size="lg" /></div>
-          <div>
-            <h1>Welcome back</h1>
-            <p className="text-body text-secondary">Sign in to your admin account.</p>
-          </div>
-          <div className="flex flex-col gap-stack">
-            <Input name="email" label="Email" type="email" icon={Mail} placeholder="admin@tizopay.com" defaultValue="admin@tizopay.com" />
-            <Input
-              label="Password"
-              type={show ? "text" : "password"}
-              icon={Lock}
-              placeholder="Enter password"
-              defaultValue="password"
-              right={
-                <button type="button" onClick={() => setShow((v) => !v)} className="text-muted hover:text-ink">
-                  {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              }
-            />
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-body text-secondary">
-                <input type="checkbox" className="size-4 accent-ink" /> Remember me
-              </label>
-              <button type="button" className="text-body-strong text-brand hover:underline">Forgot password?</button>
-            </div>
-          </div>
-          <Button type="submit" className="w-full justify-center">Sign in</Button>
-          <p className="text-center text-caption text-muted">Protected by 2FA. All admin activity is logged.</p>
-        </form>
+/* Step 2 - 2FA code */
+function Verify({ email, onBack, onDone }) {
+  const [code, setCode] = useState("")
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (code.length !== 6) return setError("Enter the 6-digit code from your authenticator app")
+    setLoading(true)
+    // TODO: POST /auth/2fa when the backend is ready (mock: any 6 digits)
+    await fakeRequest()
+    onDone()
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-section">
+      <span className="flex size-12 items-center justify-center rounded-pill bg-danger-bg text-brand">
+        <ShieldCheck className="size-6" strokeWidth={1.75} />
+      </span>
+      <Heading title="2-step verification" text={<>Enter the 6-digit code from your authenticator app for <span className="font-medium text-ink">{email}</span>.</>} />
+      <div className="flex flex-col gap-2">
+        <CodeInput value={code} onChange={(v) => { setCode(v); setError("") }} error={error} />
+        {error && <p className="text-center text-caption text-danger-text">{error}</p>}
       </div>
+      <Button type="submit" loading={loading} className="w-full justify-center">Verify & sign in</Button>
+      <p className="text-center text-caption text-muted">
+        Lost your phone? Use one of your backup codes or contact a Super Admin.
+      </p>
+      <button type="button" onClick={onBack} className="flex items-center justify-center gap-1.5 text-body text-secondary hover:text-ink">
+        <ArrowLeft className="size-4" /> Back to sign in
+      </button>
+    </form>
+  )
+}
+
+/* Forgot password */
+function Forgot({ onBack }) {
+  const [email, setEmail] = useState("")
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!EMAIL_RE.test(email.trim())) return setError("Enter a valid email address")
+    setLoading(true)
+    // TODO: POST /auth/forgot-password when the backend is ready
+    await fakeRequest()
+    setLoading(false)
+    setSent(true)
+  }
+
+  if (sent)
+    return (
+      <div className="flex flex-col gap-section">
+        <span className="flex size-12 items-center justify-center rounded-pill bg-success-bg text-success-text">
+          <CheckCircle2 className="size-6" strokeWidth={1.75} />
+        </span>
+        <Heading title="Check your email" text={<>If an admin account exists for <span className="font-medium text-ink">{email}</span>, we've sent a link to reset your password. The link expires in 30 minutes.</>} />
+        <Button onClick={onBack} className="w-full justify-center">Back to sign in</Button>
+      </div>
+    )
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-section">
+      <Heading title="Reset your password" text="Enter your work email and we'll send you a link to reset your password." />
+      <Input label="Work email" type="email" icon={Mail} autoFocus placeholder="name@tizopay.com" value={email} onChange={(e) => { setEmail(e.target.value); setError("") }} error={error} />
+      <Button type="submit" loading={loading} className="w-full justify-center">Send reset link</Button>
+      <button type="button" onClick={onBack} className="flex items-center justify-center gap-1.5 text-body text-secondary hover:text-ink">
+        <ArrowLeft className="size-4" /> Back to sign in
+      </button>
+    </form>
+  )
+}
+
+export default function LoginPage() {
+  const [step, setStep] = useState("signin") // signin | verify | forgot
+  const [pending, setPending] = useState(null)
+  const login = useAuthStore((s) => s.login)
+  const navigate = useNavigate()
+
+  const finish = () => {
+    login({ name: "Rahul Verma", role: "Super Admin", email: pending.email, phone: "+971 50 123 4567" })
+    navigate("/dashboard", { replace: true })
+  }
+
+  return (
+    <div className="grid min-h-dvh bg-page lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* Brand panel - same red gradient as the app onboarding */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-brand to-brand-dark p-12 text-white lg:flex">
+        <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-pill border-40 border-white/5" />
+        <div className="pointer-events-none absolute -bottom-40 -left-24 size-[28rem] rounded-pill border-40 border-white/5" />
+
+        <Logo variant="white" size="lg" className="relative" />
+
+        <div className="relative flex max-w-md flex-col gap-8">
+          <div>
+            <p className="text-overline uppercase text-gold">Admin Control Center</p>
+            <p className="mt-3 text-display">Manage users, money and services in one place.</p>
+          </div>
+          <ul className="flex flex-col gap-5">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-white/10">
+                  <Icon className="size-5" strokeWidth={1.75} />
+                </span>
+                <div>
+                  <p className="text-body-strong">{title}</p>
+                  <p className="text-caption text-white/65">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative text-caption text-white/50">© {new Date().getFullYear()} TizoPay. All rights reserved.</p>
+      </aside>
+
+      {/* Form side */}
+      <main className="relative flex min-h-dvh items-center justify-center px-page-sm py-20 sm:px-page">
+        <ThemeToggle className="absolute top-4 right-4 sm:top-6 sm:right-6" />
+        <div className="flex w-full max-w-md flex-col gap-6">
+            <div className="lg:hidden"><Logo size="lg" /></div>
+            <div className="rounded-card border border-line bg-surface p-6 sm:p-8">
+              {step === "signin" && <SignIn onNext={(p) => { setPending(p); setStep("verify") }} onForgot={() => setStep("forgot")} />}
+              {step === "verify" && <Verify email={pending?.email} onBack={() => setStep("signin")} onDone={finish} />}
+              {step === "forgot" && <Forgot onBack={() => setStep("signin")} />}
+            </div>
+            <p className="flex items-center justify-center gap-1.5 text-center text-caption text-muted">
+              <Lock className="size-3.5" /> Authorised personnel only. All activity is monitored and logged.
+            </p>
+        </div>
+        <footer className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-line px-page py-4 text-caption text-muted">
+          {LEGAL_LINKS.map((l) => <Link key={l.to} to={l.to} className="hover:text-ink">{l.label}</Link>)}
+          <span>v1.0.0</span>
+        </footer>
+      </main>
     </div>
   )
 }

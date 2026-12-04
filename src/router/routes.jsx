@@ -15,6 +15,10 @@ const load = (factory) => {
 }
 
 export const router = createBrowserRouter([
+  // public pages, open with or without a session
+  { path: "/privacy", element: load(() => import("@/pages/legal/PrivacyPage")) },
+  { path: "/terms", element: load(() => import("@/pages/legal/TermsPage")) },
+  { path: "/help", element: load(() => import("@/pages/legal/HelpPage")) },
   { element: <PublicRoute />, children: [{ path: "/login", element: load(() => import("@/pages/auth/LoginPage")) }] },
   {
     element: <ProtectedRoute />,

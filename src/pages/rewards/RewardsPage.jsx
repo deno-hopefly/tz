@@ -38,7 +38,7 @@ function RuleModal({ rule, onClose }) {
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button disabled={!!err} onClick={() => { updateRule(rule.id, { points: p, monthlyCap: cap === "" ? null : Number(cap) }); toast.success("Rule updated", rule.name); onClose() }}>Save</Button></>}>
       <div className="flex flex-col gap-stack">
-        <Input label={rule.type === "perDollar" ? "Points per $1 spent" : "Points given"} inputMode="numeric" value={points} onChange={(e) => setPoints(num(e.target.value))} error={err} />
+        <Input label={rule.type === "perDollar" ? "Points per $1 spent" : "Points given"} placeholder="e.g. 10" inputMode="numeric" value={points} onChange={(e) => setPoints(num(e.target.value))} error={err} />
         <Input label="Monthly cap per user" placeholder="No cap" inputMode="numeric" value={cap} onChange={(e) => setCap(num(e.target.value))} />
         {!err && <p className="rounded-sm bg-subtle px-4 py-3 text-body">Costs TizoPay <span className="font-medium">{cost}</span> <span className="text-caption text-muted">(100 pts = $1)</span></p>}
       </div>
@@ -102,7 +102,7 @@ function RewardModal({ reward, onClose }) {
         <Input label="Name" placeholder="e.g. $10 cashback" value={name} onChange={(e) => setName(e.target.value)} />
         <Select label="Type" className="w-full" value={kind} onChange={setKind} options={["Cashback", "Voucher", "Fee waiver", "Card"].map((k) => ({ value: k, label: k }))} />
         <div className="grid grid-cols-2 gap-stack">
-          <Input label="Cost (points)" inputMode="numeric" value={cost} onChange={(e) => setCost(num(e.target.value))} />
+          <Input label="Cost (points)" placeholder="e.g. 500" inputMode="numeric" value={cost} onChange={(e) => setCost(num(e.target.value))} />
           <Input label="Stock" placeholder="Unlimited" inputMode="numeric" value={stock} onChange={(e) => setStock(num(e.target.value))} />
         </div>
         {Number(cost) > 0 && <p className="text-caption text-muted">Users spend points worth {usd(Number(cost))}.</p>}
@@ -179,7 +179,7 @@ function AdjustModal({ onClose }) {
             </button>
           ))}
         </div>
-        <Input label="Points" inputMode="numeric" value={amount} onChange={(e) => setAmount(num(e.target.value))} error={err} />
+        <Input label="Points" placeholder="e.g. 250" inputMode="numeric" value={amount} onChange={(e) => setAmount(num(e.target.value))} error={err} />
         <Input label="Reason" placeholder="e.g. Missing points for TXN-88231" value={reason} onChange={(e) => setReason(e.target.value)} />
       </div>
     </Modal>

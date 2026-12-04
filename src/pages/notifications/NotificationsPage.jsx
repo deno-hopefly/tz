@@ -126,8 +126,8 @@ function TemplateModal({ t, onClose }) {
         <Button disabled={!title.trim() || !body.trim() || missing.length > 0 || (title === t.title && body === t.body)}
           onClick={() => { update(t.id, { title: title.trim(), body: body.trim() }); toast.success("Template saved", t.event); onClose() }}>Save</Button></>}>
       <div className="flex flex-col gap-stack">
-        <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <Textarea label="Message" rows={3} value={body} onChange={(e) => setBody(e.target.value)} error={missing.length ? `Keep ${missing.join(", ")}` : undefined} />
+        <Input label="Title" placeholder="Notification title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <Textarea label="Message" rows={3} placeholder="Message text. Keep the {{variables}}." value={body} onChange={(e) => setBody(e.target.value)} error={missing.length ? `Keep ${missing.join(", ")}` : undefined} />
         <div className="flex flex-wrap items-center gap-2 text-caption text-muted">
           Variables:
           {vars.map((v) => <code key={v} className="rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-ink">{v}</code>)}

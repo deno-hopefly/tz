@@ -63,8 +63,8 @@ function BannerModal({ banner, onClose }) {
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button disabled={!valid} onClick={() => { save({ ...b, title: b.title.trim() }); toast.success(banner ? "Banner saved" : "Banner added", b.title); onClose() }}>Save</Button></>}>
       <div className="grid gap-section md:grid-cols-2">
         <div className="flex flex-col gap-stack">
-          <Input label="Title" value={b.title} onChange={(e) => set("title")(e.target.value.slice(0, 40))} />
-          <Input label="Subtitle" value={b.subtitle} onChange={(e) => set("subtitle")(e.target.value.slice(0, 60))} />
+          <Input label="Title" placeholder="e.g. Get 5% cashback on travel" value={b.title} onChange={(e) => set("title")(e.target.value.slice(0, 40))} />
+          <Input label="Subtitle" placeholder="Short line under the title" value={b.subtitle} onChange={(e) => set("subtitle")(e.target.value.slice(0, 60))} />
           <div className="grid grid-cols-2 gap-stack">
             <Select label="Where" className="w-full" value={b.place} onChange={set("place")} options={BANNER_PLACES.map((p) => ({ value: p, label: p }))} />
             <Select label="Opens" className="w-full" value={b.link} onChange={set("link")} options={DEEP_LINKS} />
@@ -161,7 +161,7 @@ function PageEditor({ page, onClose }) {
         footerStart={<span className="text-caption text-muted">Supports Markdown: ## heading, **bold**, - list</span>}
         footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="secondary" disabled={!dirty} onClick={() => save("Draft")}>Save draft</Button><Button disabled={!dirty && page.status === "Published"} onClick={() => setPublish(true)}>Publish</Button></>}>
         <div className="grid gap-section lg:grid-cols-2">
-          <Textarea rows={18} value={body} onChange={(e) => setBody(e.target.value)} className="font-mono" />
+          <Textarea rows={18} placeholder={"## Section title\nWrite the page content here (Markdown supported)…"} value={body} onChange={(e) => setBody(e.target.value)} className="font-mono" />
           <div className="max-h-96 overflow-y-auto rounded-sm border border-line p-4 lg:max-h-none">
             {body.split("\n").map((line, i) =>
               line.startsWith("## ") ? <h3 key={i} className="mt-3 first:mt-0">{line.slice(3)}</h3>
@@ -214,8 +214,8 @@ function FaqModal({ faq, onClose }) {
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button disabled={!valid} onClick={() => { saveFaq({ ...f, q: f.q.trim(), a: f.a.trim() }); toast.success("FAQ saved"); onClose() }}>Save</Button></>}>
       <div className="flex flex-col gap-stack">
         <Select label="Category" className="w-full" value={f.category} onChange={(v) => setF({ ...f, category: v })} options={FAQ_CATEGORIES.map((c) => ({ value: c, label: c }))} />
-        <Input label="Question" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
-        <Textarea label="Answer" rows={5} value={f.a} onChange={(e) => setF({ ...f, a: e.target.value })} />
+        <Input label="Question" placeholder="e.g. How long does a withdrawal take?" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+        <Textarea label="Answer" rows={5} placeholder="Write a short, clear answer for users…" value={f.a} onChange={(e) => setF({ ...f, a: e.target.value })} />
       </div>
     </Modal>
   )

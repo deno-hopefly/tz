@@ -1,9 +1,8 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, RefreshCw, Undo2 } from "lucide-react"
-import Modal, { ModalSection } from "@/components/ui/Modal"
+import { AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, Undo2 } from "lucide-react"
+import Modal, { ModalSection, ModalStats } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
-import Avatar from "@/components/ui/Avatar"
 import StatusBadge from "@/components/ui/StatusBadge"
 import DetailList from "@/components/ui/DetailList"
 import Timeline from "@/components/ui/Timeline"
@@ -14,7 +13,7 @@ import { useAuthStore } from "@/store/auth.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney } from "@/utils/format"
 import { cn } from "@/utils/cn"
-import { Confirmations, DepositSource } from "./depositUi"
+import { Confirmations } from "./depositUi"
 
 const RETURN_REASONS = [
   { value: "Sender does not match the user", label: "Sender does not match the user" },
@@ -93,7 +92,7 @@ export default function DepositModal({ id, queue = [], onNavigate, onClose }) {
       {
         label: "Reference",
         value: d.source.referenceSent
-          ? <span className={cn("font-mono", d.source.referenceSent !== d.reference && "text-danger-text")}>{d.source.referenceSent}</span>
+          ? <span className={cn("tabular", d.source.referenceSent !== d.reference && "text-danger-text")}>{d.source.referenceSent}</span>
           : <span className="font-medium text-danger-text">Missing</span>,
       },
     ],
@@ -109,25 +108,11 @@ export default function DepositModal({ id, queue = [], onNavigate, onClose }) {
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar name={d.userName} />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-success-text tabular">+{formatMoney(d.received, d.currency)}</h2>
-                <StatusBadge status={d.status} />
-              </div>
-              <p className="truncate text-caption text-muted">{d.id} · {d.userName} · {formatDate(d.createdAt)}</p>
-            </div>
-            {queue.length > 1 && (
-              <div className="ml-auto hidden items-center gap-1 sm:flex">
-                <span className="mr-2 text-caption text-muted tabular">{idx + 1} of {queue.length}</span>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!prev} onClick={() => onNavigate(prev)} aria-label="Previous"><ChevronLeft className="size-4" /></Button>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!next} onClick={() => onNavigate(next)} aria-label="Next"><ChevronRight className="size-4" /></Button>
-              </div>
-            )}
-          </div>
-        }
+        avatar={d.userName}
+        title={`+${formatMoney(d.received, d.currency)}`}
+        badges={<><StatusBadge status={d.status} /></>}
+        subtitle={`${d.id} · ${d.userName} · ${formatDate(d.createdAt)}`}
+        nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
           <Link to={`/users/${d.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
             <ExternalLink className="size-4" /> View user
@@ -155,21 +140,15 @@ export default function DepositModal({ id, queue = [], onNavigate, onClose }) {
           )}
           {d.status === "Failed" && <div className="rounded-sm bg-danger-bg px-4 py-3 text-body text-danger-text"><span className="font-medium">Failed:</span> {d.source.failure}</div>}
 
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              ["Expected", formatMoney(d.expected, d.currency), false],
-              ["Received", formatMoney(d.received, d.currency), mismatch],
-              ["To be credited", formatMoney(credited, d.currency), false],
-            ].map(([k, v, warn]) => (
-              <div key={k} className={cn("flex flex-col gap-1 rounded-sm px-4 py-3", warn ? "bg-warning-bg" : "bg-subtle")}>
-                <span className="text-caption text-muted">{k}</span>
-                <span className={cn("text-h3 tabular", warn && "text-warning-text")}>{v}</span>
-              </div>
-            ))}
-          </div>
+          <ModalStats
+            items={[
+              { label: "Expected", value: formatMoney(d.expected, d.currency) },
+              { label: "Received", value: formatMoney(d.received, d.currency), tone: mismatch ? "warning" : undefined },
+              { label: "To be credited", value: formatMoney(credited, d.currency) },
+            ]}
+          />
 
-          <ModalSection title="Source">
-            <div className="rounded-sm border border-line p-4"><DepositSource d={d} full /></div>
+          <ModalSection title="Source" action={<span className="text-caption text-muted">{{ crypto: "Crypto wallet", bank: "Bank transfer", card: "Card payment" }[d.method]}</span>}>
             <DetailList items={sourceItems} />
           </ModalSection>
 

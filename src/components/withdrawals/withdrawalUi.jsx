@@ -29,7 +29,7 @@ export function WithdrawMethod({ w, full }) {
       </span>
       <span className="min-w-0">
         <span className="block text-body">{crypto ? `USDT · ${d.network}` : d.bank}</span>
-        <span className={cn("block text-caption text-muted", crypto && "font-mono", !full && "max-w-40 truncate")}>
+        <span className={cn("block text-caption text-muted tabular", !full && "max-w-40 truncate")}>
           {crypto ? d.address : `${d.holder} · ${d.account}`}
         </span>
       </span>

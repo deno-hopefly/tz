@@ -1,9 +1,8 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, CircleCheck, Clock, ExternalLink, Info, Send, XCircle } from "lucide-react"
-import Modal, { ModalSection } from "@/components/ui/Modal"
+import { AlertTriangle, Bitcoin, CheckCircle2, CircleCheck, Clock, ExternalLink, Info, Landmark, Send, XCircle } from "lucide-react"
+import Modal, { ModalSection, ModalStats } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
-import Avatar from "@/components/ui/Avatar"
 import StatusBadge from "@/components/ui/StatusBadge"
 import DetailList from "@/components/ui/DetailList"
 import Timeline from "@/components/ui/Timeline"
@@ -14,7 +13,7 @@ import { useAuthStore } from "@/store/auth.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney } from "@/utils/format"
 import { cn } from "@/utils/cn"
-import { RiskBadge, WithdrawMethod } from "./withdrawalUi"
+import { RiskBadge } from "./withdrawalUi"
 
 const REJECT_REASONS = [
   { value: "Suspicious activity", label: "Suspicious activity" },
@@ -37,6 +36,19 @@ function timeline(w) {
   if (w.status === "Failed") items.push({ title: "Failed · funds returned", text: w.failure, time: w.failedAt || w.approvals.at(-1)?.at, tone: "danger" })
   if (w.rejection) items.push({ title: "Rejected · funds returned", text: `${w.rejection.reason} · ${w.rejection.by}`, time: w.rejection.at, tone: "danger" })
   return items.reverse()
+}
+
+/** One status row - same look for risk signals and approvals. */
+function Row({ icon: Icon, tone, title, text, dashed }) {
+  return (
+    <div className={cn("flex items-center gap-3 rounded-sm border px-3 py-2.5", dashed ? "border-dashed border-line-strong" : "border-line")}>
+      <Icon className={cn("size-5 shrink-0", tone)} strokeWidth={1.75} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-body-strong">{title}</p>
+        <p className="truncate text-caption text-muted">{text}</p>
+      </div>
+    </div>
+  )
 }
 
 /** Review one withdrawal: risk, destination, maker-checker approvals, decision. */
@@ -93,25 +105,11 @@ export default function WithdrawalReviewModal({ id, queue, onNavigate, onClose }
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar name={w.userName} />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate tabular">{formatMoney(w.amount, w.currency)}</h2>
-                <StatusBadge status={w.status} />
-              </div>
-              <p className="truncate text-caption text-muted">{w.id} · {w.userName} · {formatDate(w.requestedAt)}</p>
-            </div>
-            {queue.length > 1 && (
-              <div className="ml-auto hidden items-center gap-1 sm:flex">
-                <span className="mr-2 text-caption text-muted tabular">{idx + 1} of {queue.length}</span>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!prev} onClick={() => onNavigate(prev)} aria-label="Previous"><ChevronLeft className="size-4" /></Button>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!next} onClick={() => onNavigate(next)} aria-label="Next"><ChevronRight className="size-4" /></Button>
-              </div>
-            )}
-          </div>
-        }
+        avatar={w.userName}
+        title={formatMoney(w.amount, w.currency)}
+        badges={<StatusBadge status={w.status} />}
+        subtitle={`${w.id} · ${w.userName} · ${formatDate(w.requestedAt)}`}
+        nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
           <Link to={`/users/${w.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
             <ExternalLink className="size-4" /> View user
@@ -145,40 +143,35 @@ export default function WithdrawalReviewModal({ id, queue, onNavigate, onClose }
           {w.status === "Failed" && <div className="rounded-sm bg-danger-bg px-4 py-3 text-body text-danger-text"><span className="font-medium">Failed:</span> {w.failure}</div>}
           {w.rejection && <div className="rounded-sm bg-danger-bg px-4 py-3 text-body text-danger-text"><span className="font-medium">Rejected:</span> {w.rejection.reason}</div>}
 
-          <div className="grid grid-cols-3 gap-3">
-            {[["Amount", formatMoney(w.amount, w.currency)], ["Fee", formatMoney(w.fee, w.currency)], ["User receives", formatMoney(net, w.currency)]].map(([k, v]) => (
-              <div key={k} className="flex flex-col gap-1 rounded-sm bg-subtle px-4 py-3">
-                <span className="text-caption text-muted">{k}</span>
-                <span className="text-h3 tabular">{v}</span>
-              </div>
-            ))}
-          </div>
+          <ModalStats
+            items={[
+              { label: "Amount", value: formatMoney(w.amount, w.currency) },
+              { label: "Fee", value: formatMoney(w.fee, w.currency) },
+              { label: "User receives", value: formatMoney(net, w.currency) },
+            ]}
+          />
 
           <div className="grid gap-section md:grid-cols-2">
             <ModalSection title="Risk check" action={<RiskBadge risk={w.risk} score={w.riskScore} />}>
-              {w.flags.length ? (
-                <ul className="flex flex-col gap-2">
-                  {w.flags.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-body"><AlertTriangle className="size-4 shrink-0 text-warning-text" />{f}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="flex items-center gap-2 text-body text-secondary"><CircleCheck className="size-4 text-success-text" />No risk signals found</p>
-              )}
+              <div className="flex flex-col gap-2">
+                {w.flags.length ? (
+                  w.flags.map((f) => (
+                    <Row key={f} icon={AlertTriangle} tone="text-warning-text" title={f} text="Review before approving" />
+                  ))
+                ) : (
+                  <Row icon={CircleCheck} tone="text-success-text" title="No risk signals" text="All automatic checks passed" />
+                )}
+              </div>
             </ModalSection>
 
-            <ModalSection title={`Approvals · ${w.approvals.length} of ${required}`}>
+            <ModalSection title="Approvals" action={<span className="text-caption text-muted tabular">{w.approvals.length} of {required} done</span>}>
               <div className="flex flex-col gap-2">
                 {Array.from({ length: required }, (_, i) => {
                   const a = w.approvals[i]
-                  return (
-                    <div key={i} className={cn("flex items-center gap-3 rounded-sm border px-3 py-2.5", a ? "border-line" : "border-dashed border-line-strong")}>
-                      {a ? <CheckCircle2 className="size-5 text-success-text" /> : <Clock className="size-5 text-muted" />}
-                      <div className="min-w-0 flex-1">
-                        <p className="text-body-strong">{a ? a.by : `Approval ${i + 1}`}</p>
-                        <p className="text-caption text-muted">{a ? `${a.role} · ${formatDate(a.at)}` : "Waiting"}</p>
-                      </div>
-                    </div>
+                  return a ? (
+                    <Row key={i} icon={CheckCircle2} tone="text-success-text" title={a.by} text={`${a.role} · ${formatDate(a.at)}`} />
+                  ) : (
+                    <Row key={i} icon={Clock} tone="text-muted" title={`Approval ${i + 1}`} text="Waiting for an admin" dashed />
                   )
                 })}
                 {needsTwo && <p className="text-caption text-muted">Amounts of {formatMoney(DUAL_APPROVAL_LIMIT)} or more need two different admins.</p>}
@@ -186,14 +179,14 @@ export default function WithdrawalReviewModal({ id, queue, onNavigate, onClose }
             </ModalSection>
           </div>
 
-          <ModalSection title="Destination">
-            <div className="rounded-sm border border-line p-4"><WithdrawMethod w={w} full /></div>
+          <ModalSection title="Destination" action={<span className="flex items-center gap-1.5 text-caption text-muted">{w.method === "crypto" ? <Bitcoin className="size-3.5" /> : <Landmark className="size-3.5" />}{w.method === "crypto" ? "Crypto wallet" : "Bank transfer"}</span>}>
             <DetailList
               items={
                 w.method === "crypto"
                   ? [
-                      { label: "Network", value: `USDT · ${w.destination.network}` },
-                      { label: "Wallet address", value: w.destination.address, copy: w.destination.address, mono: true },
+                      { label: "Asset", value: "USDT" },
+                      { label: "Network", value: w.destination.network },
+                      { label: "Wallet address", value: w.destination.address, copy: w.destination.address, mono: true, full: true },
                       ...(w.txHash ? [{ label: "Tx hash", value: w.txHash, copy: w.txHash, mono: true, full: true }] : []),
                     ]
                   : [

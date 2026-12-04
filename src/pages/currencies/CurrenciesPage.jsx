@@ -157,7 +157,7 @@ function MarkupModal({ rate, onClose }) {
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button disabled={!!err || n === rate.markup} onClick={() => { setMarkup(rate.pair, n); toast.success("Markup updated", `${rate.pair} · ${n}%`); onClose() }}>Save</Button></>}>
       <div className="flex flex-col gap-stack">
-        <Input label="Markup" inputMode="decimal" value={v} onChange={(e) => setV(e.target.value.replace(/[^\d.]/g, ""))} error={err}
+        <Input label="Markup" placeholder="e.g. 0.75" inputMode="decimal" value={v} onChange={(e) => setV(e.target.value.replace(/[^\d.]/g, ""))} error={err}
           icon={() => <span className="text-caption text-muted">%</span>} />
         {!err && (
           <div className="rounded-sm bg-subtle px-4 py-3 text-body">

@@ -1,9 +1,8 @@
 import { Ban, ExternalLink, Snowflake, Sun, UserCheck } from "lucide-react"
 import { actionsFor } from "./UserActionModal"
-import Modal, { ModalSection } from "@/components/ui/Modal"
+import Modal, { ModalSection, ModalStats } from "@/components/ui/Modal"
 import DetailList from "@/components/ui/DetailList"
 import StatusBadge from "@/components/ui/StatusBadge"
-import Avatar from "@/components/ui/Avatar"
 import Button from "@/components/ui/Button"
 import { formatDate, formatMoney, formatNumber } from "@/utils/format"
 
@@ -18,19 +17,10 @@ export default function UserViewModal({ user, onClose, onAction, onOpenProfile }
       open
       onClose={onClose}
       size="lg"
-      header={
-        <div className="flex min-w-0 flex-1 items-center gap-4">
-          <Avatar name={user.name} size="lg" />
-          <div className="min-w-0">
-            <h2 className="truncate">{user.name}</h2>
-            <p className="truncate text-caption text-muted">{user.email} · {user.id}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <StatusBadge status={user.status} />
-              <StatusBadge status={user.kyc === "Not started" ? "KYC not started" : `KYC ${user.kyc}`} tone={toneOf(user.kyc)} />
-            </div>
-          </div>
-        </div>
-      }
+      avatar={user.name}
+      title={user.name}
+      badges={<><StatusBadge status={user.status} /><StatusBadge status={user.kyc === "Not started" ? "KYC not started" : `KYC ${user.kyc}`} tone={toneOf(user.kyc)} /></>}
+      subtitle={`${user.email} · ${user.id}`}
       footerStart={
         acts.block === "block" ? (
           <Button variant="danger-soft" icon={Ban} onClick={() => onAction("block")}>Block user</Button>
@@ -51,19 +41,14 @@ export default function UserViewModal({ user, onClose, onAction, onOpenProfile }
       }
     >
       <div className="flex flex-col gap-section">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            ["Total balance", formatMoney(user.balance)],
-            ["Transactions", formatNumber(user.txnCount)],
-            ["Virtual cards", user.cards],
-            ["Wallets", user.wallets.length],
-          ].map(([k, v]) => (
-            <div key={k} className="flex flex-col gap-1 rounded-sm bg-subtle px-4 py-3">
-              <span className="text-caption text-muted">{k}</span>
-              <span className="text-h3 tabular">{v}</span>
-            </div>
-          ))}
-        </div>
+        <ModalStats
+          items={[
+            { label: "Total balance", value: formatMoney(user.balance) },
+            { label: "Transactions", value: formatNumber(user.txnCount) },
+            { label: "Virtual cards", value: user.cards },
+            { label: "Wallets", value: user.wallets.length },
+          ]}
+        />
 
         <ModalSection title="Personal information">
           <DetailList
@@ -86,7 +71,7 @@ export default function UserViewModal({ user, onClose, onAction, onOpenProfile }
               { label: "Referral code", value: user.referral, copy: user.referral || undefined, mono: !!user.referral },
               { label: "Last login", value: formatDate(user.lastLogin) },
               { label: "Last device", value: user.device },
-              { label: "Joined", value: formatDate(user.joined), full: true },
+              { label: "Joined", value: formatDate(user.joined) },
             ]}
           />
         </ModalSection>

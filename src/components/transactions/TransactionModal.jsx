@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Ban, ExternalLink, RefreshCw, RotateCcw, Search } from "lucide-react"
-import Modal, { ModalSection } from "@/components/ui/Modal"
+import Modal, { ModalSection, ModalStats } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import StatusBadge from "@/components/ui/StatusBadge"
 import DetailList from "@/components/ui/DetailList"
@@ -12,7 +12,7 @@ import { useTransactionsStore } from "@/store/transactions.store"
 import { useAuthStore } from "@/store/auth.store"
 import { toast } from "@/store/toast.store"
 import { formatDate, formatMoney } from "@/utils/format"
-import { TxnAmount, TxnType } from "./txnUi"
+import { TxnAmount } from "./txnUi"
 
 const plus = (iso, min) => new Date(new Date(iso).getTime() + min * 60000).toISOString()
 
@@ -80,15 +80,10 @@ export default function TransactionModal({ txnId, onClose, showUserLink = true }
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
-            <TxnType txn={txn} />
-            <div className="flex flex-col items-end gap-1">
-              <TxnAmount txn={txn} className="text-h2" />
-              <StatusBadge status={txn.status} />
-            </div>
-          </div>
-        }
+        avatar={txn.userName}
+        title={<TxnAmount txn={txn} className="text-h2" />}
+        badges={<StatusBadge status={txn.status} />}
+        subtitle={`${txn.id} · ${type.label} · ${txn.userName} · ${formatDate(txn.date)}`}
         footerStart={
           showUserLink && (
             <Link to={`/users/${txn.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
@@ -113,18 +108,13 @@ export default function TransactionModal({ txnId, onClose, showUserLink = true }
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              ["Amount", formatMoney(txn.amount, txn.currency)],
-              ["Fee", formatMoney(txn.fee, txn.currency)],
-              [txn.direction === "in" ? "Credited" : "Total debited", formatMoney(net, txn.currency)],
-            ].map(([k, v]) => (
-              <div key={k} className="flex flex-col gap-1 rounded-sm bg-subtle px-4 py-3">
-                <span className="text-caption text-muted">{k}</span>
-                <span className="text-h3 tabular">{v}</span>
-              </div>
-            ))}
-          </div>
+          <ModalStats
+            items={[
+              { label: "Amount", value: formatMoney(txn.amount, txn.currency) },
+              { label: "Fee", value: formatMoney(txn.fee, txn.currency) },
+              { label: txn.direction === "in" ? "Credited" : "Total debited", value: formatMoney(net, txn.currency) },
+            ]}
+          />
 
           <ModalSection title="Details">
             <DetailList

@@ -17,7 +17,7 @@ export function DepositSource({ d, full }) {
       </span>
       <span className="min-w-0">
         <span className="block text-body">{title(d)}</span>
-        <span className={cn("block text-caption text-muted", mono && "font-mono", !full && "max-w-40 truncate")}>{sub(d)}</span>
+        <span className={cn("block text-caption text-muted", mono && "tabular", !full && "max-w-40 truncate")}>{sub(d)}</span>
       </span>
     </span>
   )

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Info, XCircle } from "lucide-react"
+import { ArrowRight, CheckCircle2, Info, XCircle } from "lucide-react"
 import Modal, { ModalSection } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import Avatar from "@/components/ui/Avatar"
@@ -65,24 +65,10 @@ export default function ApprovalModal({ id, queue = [], onNavigate, onClose }) {
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate">{APPROVAL_TYPES[r.type].label}</h2>
-                <StatusBadge status={r.status} />
-              </div>
-              <p className="truncate text-caption text-muted">{r.id} · {APPROVAL_TYPES[r.type].module} · {formatDate(r.createdAt)}</p>
-            </div>
-            {queue.length > 1 && (
-              <div className="ml-auto hidden items-center gap-1 sm:flex">
-                <span className="mr-2 text-caption text-muted tabular">{idx + 1} of {queue.length}</span>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!prev} onClick={() => onNavigate(prev)} aria-label="Previous"><ChevronLeft className="size-4" /></Button>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!next} onClick={() => onNavigate(next)} aria-label="Next"><ChevronRight className="size-4" /></Button>
-              </div>
-            )}
-          </div>
-        }
+        title={APPROVAL_TYPES[r.type].label}
+        badges={<><StatusBadge status={r.status} /></>}
+        subtitle={`${r.id} · ${APPROVAL_TYPES[r.type].module} · ${formatDate(r.createdAt)}`}
+        nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footer={
           pending && !own ? (
             <>

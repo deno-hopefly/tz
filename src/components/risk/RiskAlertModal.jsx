@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Eye, Snowflake, XCircle } from "lucide-react"
+import { ArrowUpRight, CheckCircle2, ExternalLink, Eye, Snowflake, XCircle } from "lucide-react"
 import Modal, { ModalSection } from "@/components/ui/Modal"
 import Button from "@/components/ui/Button"
 import Avatar from "@/components/ui/Avatar"
@@ -99,25 +99,10 @@ export default function RiskAlertModal({ id, queue = [], onNavigate, onClose }) 
         open
         onClose={onClose}
         size="lg"
-        header={
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate">{a.ruleName}</h2>
-                <RiskBadge risk={riskLevel(a.score)} score={a.score} />
-                <StatusBadge status={a.status} />
-              </div>
-              <p className="truncate text-caption text-muted">{a.id} · {a.category} · {formatDate(a.createdAt)}</p>
-            </div>
-            {queue.length > 1 && (
-              <div className="ml-auto hidden items-center gap-1 sm:flex">
-                <span className="mr-2 text-caption text-muted tabular">{idx + 1} of {queue.length}</span>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!prev} onClick={() => onNavigate(prev)} aria-label="Previous"><ChevronLeft className="size-4" /></Button>
-                <Button variant="secondary" size="icon" className="size-control-sm" disabled={!next} onClick={() => onNavigate(next)} aria-label="Next"><ChevronRight className="size-4" /></Button>
-              </div>
-            )}
-          </div>
-        }
+        title={a.ruleName}
+        badges={<><RiskBadge risk={riskLevel(a.score)} score={a.score} /><StatusBadge status={a.status} /></>}
+        subtitle={`${a.id} · ${a.category} · ${formatDate(a.createdAt)}`}
+        nav={{ index: idx, total: queue.length, onPrev: prev && (() => onNavigate(prev)), onNext: next && (() => onNavigate(next)) }}
         footerStart={
           <Link to={`/users/${a.userId}`} className="flex items-center gap-1.5 text-body-strong text-secondary hover:text-ink">
             <ExternalLink className="size-4" /> View user

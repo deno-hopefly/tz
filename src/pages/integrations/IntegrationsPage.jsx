@@ -96,7 +96,7 @@ function IntegrationModal({ id, onClose }) {
             ) : (
               <div className="flex flex-col gap-stack">
                 {it.fields.map(([k, , secret]) => (
-                  <Input key={k} label={k} type={secret ? "password" : "text"} value={values[k]} onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))} />
+                  <Input key={k} label={k} type={secret ? "password" : "text"} placeholder={`Enter ${k.toLowerCase()}`} value={values[k]} onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))} />
                 ))}
                 <p className="text-caption text-muted">Secrets are encrypted on the server and never shown again after saving.</p>
               </div>
