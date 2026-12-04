@@ -119,7 +119,7 @@ function SidebarContent({ collapsed, onNavigate }) {
   return (
     <div className="flex h-full flex-col">
       <div className={cn("flex h-header shrink-0 items-center mt-2", collapsed ? "justify-center" : "px-5")}>
-        <Logo collapsed={collapsed} variant="red" />
+        <Logo collapsed={collapsed} variant="white" />
       </div>
 
       <nav className="scroll-dark flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4">

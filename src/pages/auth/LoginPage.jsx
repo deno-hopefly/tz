@@ -18,6 +18,13 @@ const FEATURES = [
   { icon: FileClock, title: "Full audit trail", text: "Every action is logged with who, what and when" },
 ]
 
+// Login hero: three app cards fanned diagonally (back → front)
+const HERO_CARDS = [
+  { src: "tizo_darkgold_virtual_card1.png", cls: "left-0 top-[24%] w-[50%] rotate-[-10deg] brightness-90" },
+  { src: "tizo_silver_card1.png", cls: "right-0 top-[24%] w-[50%] rotate-[10deg] brightness-90" },
+  { src: "tizo_gold_card1.png", cls: "left-[21%] top-[6%] w-[58%] ring-1 ring-white/25 shadow-[0_40px_70px_-15px_rgba(0,0,0,0.65)]!" },
+]
+
 const fakeRequest = (ms = 700) => new Promise((r) => setTimeout(r, ms))
 
 function Heading({ title, text }) {
@@ -188,25 +195,43 @@ export default function LoginPage() {
     <div className="grid min-h-dvh bg-page lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Brand panel - same red gradient as the app onboarding */}
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-brand to-brand-dark p-12 text-white lg:flex">
-        <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-pill border-40 border-white/5" />
-        <div className="pointer-events-none absolute -bottom-40 -left-24 size-[28rem] rounded-pill border-40 border-white/5" />
-
         <Logo variant="white" size="lg" className="relative" />
 
-        <div className="relative flex max-w-md flex-col gap-8">
-          <div>
-            <p className="text-overline uppercase text-gold">Admin Control Center</p>
-            <p className="mt-3 text-display">Manage users, money and services in one place.</p>
+        <div className="relative mt-12">
+          <p className="text-overline uppercase text-gold">Admin Control Center</p>
+          <p className="mt-4 max-w-lg text-[40px] leading-[1.15] font-semibold tracking-tight">
+Manage users, money and services in one place.</p>
+        </div>
+
+        {/* App cards fanned - centred hero */}
+        <div className="relative flex flex-1 items-center justify-center py-6">
+          {/* soft glow behind the cards */}
+          <div aria-hidden="true" className="absolute size-[70%] max-h-[420px] max-w-[420px] rounded-full bg-white/10 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none relative mb-6 w-[88%] max-w-[600px] select-none">
+            <div className="relative aspect-[1000/480]">
+              {HERO_CARDS.map((c) => (
+                <img
+                  key={c.src}
+                  src={`/assets/images/cards/${c.src}`}
+                  alt=""
+                  draggable={false}
+                  className={`absolute rounded-[14px] shadow-[0_24px_48px_-12px_rgba(0,0,0,0.55)] ${c.cls}`}
+                />
+              ))}
+            </div>
           </div>
-          <ul className="flex flex-col gap-5">
+        </div>
+
+        <div className="relative mb-10">
+          <ul className="grid grid-cols-3 gap-6 border-t border-white/15 pt-6">
             {FEATURES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-white/10">
-                  <Icon className="size-5" strokeWidth={1.75} />
+              <li key={title} className="flex flex-col gap-3">
+                <span className="flex size-9 items-center justify-center rounded-sm bg-white/10">
+                  <Icon className="size-[18px]" strokeWidth={1.75} />
                 </span>
                 <div>
                   <p className="text-body-strong">{title}</p>
-                  <p className="text-caption text-white/65">{text}</p>
+                  <p className="mt-0.5 text-caption text-white/65">{text}</p>
                 </div>
               </li>
             ))}

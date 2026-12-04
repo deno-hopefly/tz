@@ -112,6 +112,8 @@ export default function CardDetailPage() {
               <CardFace card={card} />
               <DetailList
                 items={[
+                  { label: "Available balance", value: formatMoney(card.balance) },
+                  { label: "Card number", value: `•••• •••• •••• ${card.last4}`, mono: true },
                   { label: "Design", value: card.design },
                   { label: "Type", value: card.type },
                   { label: "Network", value: card.network },

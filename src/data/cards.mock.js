@@ -1,7 +1,7 @@
 import { USERS } from "./mock"
 
-// Card designs from the app UI (Figma): gold / silver / red / yellow / bronze
-export const CARD_DESIGNS = ["Gold", "Silver", "Red", "Yellow", "Bronze"]
+// Card designs from the app (artwork in public/assets/images/cards)
+export const CARD_DESIGNS = ["Red", "Gold", "Dark gold", "Silver"]
 const NAMES = ["Personal Card", "Travel Card", "Shopping Card", "Business Card", "Savings Card"]
 const STATUS = ["Active", "Active", "Active", "Active", "Frozen", "Active", "Locked", "Active", "Terminated", "Active", "Pending activation"]
 const MERCHANTS = [

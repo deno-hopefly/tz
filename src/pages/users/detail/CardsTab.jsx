@@ -5,31 +5,10 @@ import Button from "@/components/ui/Button"
 import EmptyState from "@/components/ui/EmptyState"
 import { toast } from "@/store/toast.store"
 import { formatMoney } from "@/utils/format"
-import { cn } from "@/utils/cn"
+import CardFace from "@/components/cards/CardFace"
 
-const FACE = {
-  Gold: "bg-linear-to-br from-cream via-gold to-brand text-ink",
-  Silver: "bg-linear-to-br from-white via-subtle-2 to-muted text-ink",
-}
-
-export function CardFace({ card }) {
-  return (
-    <div className={cn("relative flex aspect-8/5 flex-col justify-between overflow-hidden rounded-card p-5", FACE[card.tier])}>
-      <div className="flex items-center justify-between">
-        <span className="text-h3 italic">TizoPay</span>
-        <span className="text-overline uppercase">{card.tier}</span>
-      </div>
-      <div>
-        <p className="text-caption opacity-70">Available balance</p>
-        <p className="text-h1 tabular">{formatMoney(card.balance)}</p>
-      </div>
-      <div className="flex items-center justify-between font-mono text-caption">
-        <span>•••• •••• •••• {card.last4}</span>
-        <span>{card.expiry}</span>
-      </div>
-    </div>
-  )
-}
+// user-detail cards carry a tier (Gold / Silver) - show the same artwork as the Cards module
+const asCard = (c) => ({ ...c, design: c.tier, type: "Virtual" })
 
 export default function CardsTab({ detail }) {
   if (!detail.cards.length) {
@@ -42,11 +21,11 @@ export default function CardsTab({ detail }) {
         return (
           <Card key={c.id}>
             <div className="flex flex-col gap-stack">
-              <CardFace card={c} />
+              <CardFace card={asCard(c)} />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-body-strong">{c.name}</p>
-                  <p className="text-caption text-muted">Virtual · {c.id}</p>
+                  <p className="text-body-strong">{c.name} <span className="text-muted tabular">•••• {c.last4}</span></p>
+                  <p className="text-caption text-muted">{c.tier} · Virtual · Balance {formatMoney(c.balance)}</p>
                 </div>
                 <StatusBadge status={c.status} />
               </div>

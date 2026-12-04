@@ -1,38 +1,37 @@
-import { formatMoney } from "@/utils/format"
 import { cn } from "@/utils/cn"
 
-// Card designs from the app (Figma): gold, silver, red, yellow, bronze
-const DESIGN = {
-  Gold: "bg-linear-to-br from-cream via-gold to-brand text-ink",
-  Silver: "bg-linear-to-br from-white via-subtle-2 to-muted text-ink",
-  Red: "bg-linear-to-br from-brand to-brand-dark text-white",
-  Yellow: "bg-linear-to-br from-cream to-gold text-ink",
-  Bronze: "bg-linear-to-br from-cream via-warning to-brand-dark text-white",
+const BASE = "/assets/images/cards"
+
+// Real card artwork from the app. Physical gold/silver use the metal designs.
+const ART = {
+  Red: { Virtual: "tizo_red_virtual_card1.png", Physical: "tizo_red_virtual_card1.png" },
+  Gold: { Virtual: "tizo_gold_virtual_card1.png", Physical: "tizo_gold_card1.png" },
+  "Dark gold": { Virtual: "tizo_darkgold_virtual_card1.png", Physical: "tizo_darkgold_virtual_card1.png" },
+  Silver: { Virtual: "tizo_silver_card1.png", Physical: "tizo_silver_card1.png" },
 }
 
-/** Visual card, same proportions as a real card (8:5). size: sm (table thumb) | md */
-export default function CardFace({ card, size = "md", showNumber = true }) {
-  const dim = card.status === "Terminated" ? "grayscale opacity-60" : card.status === "Frozen" || card.status === "Locked" ? "saturate-50" : ""
-  if (size === "sm") {
-    return <span className={cn("block aspect-8/5 w-14 shrink-0 rounded-sm", DESIGN[card.design], dim)} />
-  }
+export const cardArt = (card) => `${BASE}/${(ART[card.design] || ART.Red)[card.type] || ART.Red.Virtual}`
+
+/**
+ * The card as the user sees it in the app (512×300 artwork).
+ * The balance on the artwork is masked (like the app) - show numbers next to it, not on it.
+ * size: sm (table thumb) | md (full width)
+ */
+export default function CardFace({ card, size = "md", className }) {
+  const dim =
+    card.status === "Terminated" ? "grayscale opacity-60" : card.status === "Frozen" || card.status === "Locked" ? "saturate-50" : ""
   return (
-    <div className={cn("relative flex aspect-8/5 w-full flex-col justify-between overflow-hidden rounded-card p-5", DESIGN[card.design], dim)}>
-      <div className="flex items-center justify-between">
-        <span className="text-h3 italic">TizoPay</span>
-        <span className="text-overline uppercase opacity-80">{card.type} card</span>
-      </div>
-      <div>
-        <p className="text-caption opacity-70">Available balance</p>
-        <p className="text-h1 tabular">{formatMoney(card.balance)}</p>
-      </div>
-      <div className="flex items-center justify-between text-caption">
-        {showNumber && <span className="font-mono">•••• •••• •••• {card.last4}</span>}
-        <span className="flex items-center gap-3">
-          <span className="font-mono">{card.expiry}</span>
-          <span className="font-semibold italic">{card.network === "Visa" ? "VISA" : "mastercard"}</span>
-        </span>
-      </div>
-    </div>
+    <img
+      src={cardArt(card)}
+      alt={`${card.design} ${card.type.toLowerCase()} card`}
+      loading="lazy"
+      draggable={false}
+      className={cn(
+        "block aspect-[512/300] shrink-0 select-none object-cover",
+        size === "sm" ? "w-14 rounded-[4px] shadow-sm" : "w-full rounded-card shadow-float",
+        dim,
+        className,
+      )}
+    />
   )
 }
